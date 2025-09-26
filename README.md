@@ -6,12 +6,12 @@
 ## Canvas / Slack group number
 - 55085_04
 
-## Names of the team members
-- Rohith Karthikeyan
-- Sakshi Patel
-- Wenzhe Zhou
-- Kelly Alvarez
-- Wajeeh Jafry
+## Names of the team members, eid, gitlab id
+- Rohith Karthikeyan, rk29267, rohith-k
+- Sakshi Patel, sp55275, sakshibpatelUT
+- Wenzhe Zhou, wz5369, WenzheZ 
+- Kelly Alvarez, ka32898, kelly69141
+- Wajeeh Jafry, waj495, wajeehjafry
 
 ## The proposed project:
 - Community health navigator for low-income families to connect them with low-cost clinics, health services, and pharmacy information. Our platform will be able to help people find health services near them based on cost, location, eligibility, etc.
@@ -73,3 +73,29 @@
 1. Where can I find a cheap clinic near me that offers services I need?
 2. What are the nearby health services I am eligible for?
 3. Where is the nearest pharmacy that accepts my insurance?
+
+## Git SHA:
+97e00168f12f799d446936bbbd405b4d2c8d1b73
+
+## Project Leader Phase 1:
+- Sakshi Patel: Proj
+
+## Link to GitLab Pipelines
+
+## Link to website 
+
+## Estimated Completion Time/ member
+Sakshi Patel - 8 hours
+Wajeeh Jafry - 4 hours
+Wenzhe Zhou - 6 hours
+Kelly Alvarez - 5 hours
+Rohith Karthikeyan - 6 hours
+
+## Actual Completion Time/ member
+Sakshi Patel
+Wajeeh Jafry
+Wenzhe Zhou
+Kelly Alvarez
+Rohith Karthikeyan
+
+## Comments

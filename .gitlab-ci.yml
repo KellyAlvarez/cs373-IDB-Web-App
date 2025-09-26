@@ -1,0 +1,29 @@
+stages:
+  - verify
+  - build
+
+readme-check:
+  stage: verify
+  image: alpine:3.19
+  script:
+    - |
+      echo "Checking for README (allowed: README, README.md, README.rst, README.txt)..."
+      if ls -1 | grep -iE '^README(\.(md|rst|txt))?$' > /dev/null; then
+        FOUND=$(ls -1 | grep -iE '^README(\.(md|rst|txt))?$')
+        # Ensure the README is not empty (has at least one non-whitespace character)
+        if [ -s "$FOUND" ] && grep -iq "[a-zA-Z0-9]" "$FOUND"; then
+          echo "README present: $FOUND"
+        else
+          echo "ERROR: README file ($FOUND) is empty or has no meaningful content.";
+          exit 1
+        fi
+      else
+        echo "ERROR: No README file found in project root (expecting README.md).";
+        exit 1
+      fi
+  allow_failure: false
+
+build-job:
+  stage: build
+  script:
+    - echo "Hello, $GITLAB_USER_LOGIN!"
