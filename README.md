@@ -14,14 +14,14 @@
 - Wajeeh Jafry
 
 ## The proposed project:
-- Community health navigator for low-income families - low-cost clinics, mental health services, etc
+- Community health navigator for low-income families to connect them with low-cost clinics, health services, and pharmacy information. Our platform will be able to help people find health services near them based on cost, location, eligibility, etc.
 
 ## URLs of at least three data sources that you will programmatically scrape:
-- https://data.austintexas.gov/Health-and-Community-Services/Austin-Public-Health-Locations/6v78-dj3u/about_data
-- https://data.hrsa.gov/tools/web-services
-- https://developers.google.com/maps/documentation/routes
-- https://findtreatment.gov/
-- https://data.cms.gov/api-docs
+- Austin Public Health Locations: https://data.austintexas.gov/Health-and-Community-Services/Austin-Public-Health-Locations/6v78-dj3u/about_data
+- HRSA (Health Resources and Services Administration) Data API: https://data.hrsa.gov/tools/web-services
+- Google Maps Routes API: https://developers.google.com/maps/documentation/routes
+- FindTreatment (treatment options): https://findtreatment.gov/
+- Centers for Medicare & Medicaid Services Data API: https://data.cms.gov/api-docs
 
 ## Three models:
 - clinics
@@ -45,7 +45,7 @@
 
 **Health Services:**
 - service type - the type of service 
-- eligiblity - age, gender,
+- eligiblity - age, gender
 - locations - where it is offerred
 - cost - cost of each service type
 - delivery mode (telehelp, mobile, inperson) - how the person can recieve it
@@ -60,10 +60,9 @@
 - distance from user (google maps) - 5 mile, 10 mile, 25 mile
 
 ## Instances of each model must connect to instances of at least two other models:
-- Clinics refer to Health Services and health services can also connect to clinics to see if that specific health service is offered there. 
-- Health Services connect to pharmacies if prescriptions are necessary
-- Clinincs connect to pharmacy if prescriptions are needed
-- Pharmacies connect to clinics if they are a partner or prescriber
+- Clinics → connect to Health Services available at a given clinic and to Pharmacies if prescriptions are needed.
+- Health Services → connect to Pharmacies if prescriptions are necessary and to Clinics to see if that specific health service is offered there. 
+- Pharmacies → connect to Clinics if they are a partner or prescriber and to Health Services when medications are a recommended by the service.
 
 ## Describe two types of media for each model:
 - Clinics: links to their location, pictures of the clinic, picture of faculty.
