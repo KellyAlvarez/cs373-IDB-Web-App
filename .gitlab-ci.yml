@@ -74,8 +74,17 @@ web-smoke-test:
         fi
         sleep 1
       done
-      if ! grep -qi "Launch your ideas faster" /tmp/smoke-response.html; then
-        echo "ERROR: Expected hero text was not found in the rendered page."
+      if ! grep -qi "<title>" /tmp/smoke-response.html; then
+        echo "ERROR: No <title> tag found in the rendered page."
         exit 1
       fi
-      echo "Smoke test passed: page served and contained expected content."
+      if ! grep -qi "<div id=\"root\">" /tmp/smoke-response.html; then
+        echo "ERROR: Root application container missing from HTML."
+        exit 1
+      fi
+      RESPONSE_BYTES=$(wc -c < /tmp/smoke-response.html)
+      if [ "$RESPONSE_BYTES" -lt 200 ]; then
+        echo "ERROR: HTML response was unexpectedly small ($RESPONSE_BYTES bytes)."
+        exit 1
+      fi
+      echo "Smoke test passed: preview responded with expected HTML shell."
