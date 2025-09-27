@@ -1,0 +1,7 @@
+node_modules/
+web/node_modules/
+web/dist/
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+*.log
