@@ -66,10 +66,17 @@ whoami-aws:
   variables:
     AWS_PAGER: ""
   script:
-    - echo "== AWS CLI version =="
-    - aws --version
-    - echo "== Identity check =="
-    - aws sts get-caller-identity
-    - echo "== Bucket check =="
-    - if [ -n "$S3_BUCKET" ]; then aws s3 ls "s3://$S3_BUCKET"; else echo "S3_BUCKET not set"; fi
-    - echo "== Done =="
+    - |
+      echo "== AWS CLI version =="
+      aws --version
+
+      echo "== Identity check =="
+      aws sts get-caller-identity
+
+      echo "== Bucket check =="
+      if [ -n "$S3_BUCKET" ]; then
+        aws s3 ls "s3://$S3_BUCKET"
+      else
+        echo "S3_BUCKET not set"
+      fi
+
