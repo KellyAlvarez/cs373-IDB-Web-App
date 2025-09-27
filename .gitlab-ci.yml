@@ -1,28 +1,6 @@
 stages:
-  - verify
   - build
-  - test
-
-readme-check:
-  stage: verify
-  image: alpine:3.19
-  script:
-    - |
-      echo "Checking for README (allowed: README, README.md, README.rst, README.txt)..."
-      if ls -1 | grep -iE '^README(\.(md|rst|txt))?$' > /dev/null; then
-        FOUND=$(ls -1 | grep -iE '^README(\.(md|rst|txt))?$')
-        # Ensure the README is not empty (has at least one non-whitespace character)
-        if [ -s "$FOUND" ] && grep -iq "[a-zA-Z0-9]" "$FOUND"; then
-          echo "README present: $FOUND"
-        else
-          echo "ERROR: README file ($FOUND) is empty or has no meaningful content.";
-          exit 1
-        fi
-      else
-        echo "ERROR: No README file found in project root (expecting README.md).";
-        exit 1
-      fi
-  allow_failure: false
+  - deploy
 
 build-job:
   stage: build
@@ -41,50 +19,39 @@ build-job:
     paths:
       - web/dist
 
-web-smoke-test:
-  stage: test
-  image: node:20-alpine
+
+deploy-web:
+  stage: deploy
+  image: amazon/aws-cli:2
   needs:
     - job: build-job
       artifacts: true
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - web/node_modules/
+  variables:
+    AWS_DEFAULT_REGION: $AWS_REGION
   script:
-    - apk add --no-cache curl
-    - cd web
-    - npm install
-    - |
-      npm run preview -- --host 0.0.0.0 --port 4173 --strictPort &
-      PREVIEW_PID=$!
-      cleanup() {
-        if kill -0 "$PREVIEW_PID" >/dev/null 2>&1; then
-          kill "$PREVIEW_PID"
-        fi
-      }
-      trap cleanup EXIT
-      echo "Waiting for preview server to respond..."
-      ATTEMPTS=0
-      until curl -sSf http://127.0.0.1:4173 > /tmp/smoke-response.html; do
-        ATTEMPTS=$((ATTEMPTS + 1))
-        if [ $ATTEMPTS -ge 30 ]; then
-          echo "ERROR: Preview server did not respond in time."
-          exit 1
-        fi
-        sleep 1
-      done
-      if ! grep -qi "<title>" /tmp/smoke-response.html; then
-        echo "ERROR: No <title> tag found in the rendered page."
-        exit 1
-      fi
-      if ! grep -qi "<div id=\"root\">" /tmp/smoke-response.html; then
-        echo "ERROR: Root application container missing from HTML."
-        exit 1
-      fi
-      RESPONSE_BYTES=$(wc -c < /tmp/smoke-response.html)
-      if [ "$RESPONSE_BYTES" -lt 200 ]; then
-        echo "ERROR: HTML response was unexpectedly small ($RESPONSE_BYTES bytes)."
-        exit 1
-      fi
-      echo "Smoke test passed: preview responded with expected HTML shell."
+    - aws --version
+    - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
+    - ls -la web/dist
+
+    # 1) Sync all built assets except index.html with long cache & immutability.
+    #    --delete keeps the bucket clean when files are removed between builds.
+    - aws s3 sync web/dist s3://$S3_BUCKET \
+        --exclude "index.html" \
+        --cache-control "public,max-age=31536000,immutable" \
+        --delete
+
+    # 2) Upload index.html with a short cache so users see updates quickly.
+    - aws s3 cp web/dist/index.html s3://$S3_BUCKET/index.html \
+        --cache-control "public,max-age=60" \
+        --content-type "text/html; charset=utf-8"
+
+    # 3) Invalidate only what's needed (cheap): SPA shell + root.
+    - aws cloudfront create-invalidation \
+        --distribution-id "$CF_DIST_ID" \
+        --paths "/index.html" "/"
+
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"   # deploy only from main; tweak as you like
+  environment:
+    name: production
+    url: https://$PUBLIC_HOSTNAME

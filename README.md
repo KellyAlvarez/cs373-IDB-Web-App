@@ -99,3 +99,19 @@ Kelly Alvarez
 Rohith Karthikeyan
 
 ## Comments
+
+
+### Local development
+```powershell
+cd web
+npm install
+npm run dev
+```
+The dev server prints a local URL http://localhost:5173.
+### Production build
+```powershell
+cd web
+npm install
+npm run build
+```
+The optimized bundle lands in `web/dist/` and is also preserved as a pipeline artifact.
