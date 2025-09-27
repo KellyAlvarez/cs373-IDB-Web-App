@@ -22,9 +22,9 @@ const features = [
 export default function App() {
   const stats = useMemo(
     () => [
-      { label: 'Commits Tracked', value: 128 },
-      { label: 'Active Contributors', value: 6 },
-      { label: 'Deploy Targets', value: 3 }
+      { label: 'Hours spent cursing at AWS and gitlab CI', value: 6 },
+      { label: 'Active Contributors', value: 5 },
+      { label: 'Deploy Targets', value: 1 }
     ],
     []
   );
@@ -71,15 +71,6 @@ export default function App() {
               </div>
             ))}
           </dl>
-        </section>
-
-        <section id="get-started" aria-labelledby="next-title" className="panel">
-          <h2 id="next-title">Next steps</h2>
-          <ol className="steps">
-            <li>Install dependencies with <code>npm install</code>.</li>
-            <li>Run <code>npm run dev</code> and open the local URL printed in the terminal.</li>
-            <li>Edit <code>web/src/App.jsx</code> and save to see instant changes.</li>
-          </ol>
         </section>
       </main>
 
