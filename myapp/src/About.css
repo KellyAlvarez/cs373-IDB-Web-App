@@ -72,7 +72,7 @@ h1, h2, h3, h4, h5, h6 {
 .team-grid {
   display: grid;
   gap: 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
 }
 
 .team-card {
