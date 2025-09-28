@@ -1,5 +1,6 @@
 import ModelGrid from "./ModelGrid.jsx";
 import pharmacies from "./pharmacies.sample.json";
+import NavigationBar from "./NavigationBar.jsx"
 
 export default function PharmaciesPage() {
   const columns = [
@@ -12,6 +13,10 @@ export default function PharmaciesPage() {
 
   return (
     <>
+      <
+        NavigationBar
+      />
+
       <div className="bg-primary text-white py-4 mb-4 text-center rounded">
         <h1 className="mb-0">Pharmacies</h1>
         <p className="mb-0">Locate pharmacies that provide affordable prescriptions and convenient delivery options</p>

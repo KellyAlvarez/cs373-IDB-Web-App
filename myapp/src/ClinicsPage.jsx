@@ -1,6 +1,7 @@
 import ModelGrid from "./ModelGrid.jsx";
 import clinics from "./clinics.sample.json";
 import "./ModelPages.css";
+import NavigationBar from "./NavigationBar.jsx"
 
 export default function ClinicsPage() {
     const columns = [
@@ -13,6 +14,10 @@ export default function ClinicsPage() {
 
     return (
         <>
+            <
+                NavigationBar
+            />
+
             <div className="bg-primary text-white py-4 mb-4 text-center rounded">
                 <h1 className="mb-0">Clinics</h1>
                 <p className="mb-0">Find nearby low-cost clinics offering primary care and specialist appointments</p>
