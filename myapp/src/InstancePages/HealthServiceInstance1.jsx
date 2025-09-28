@@ -1,6 +1,6 @@
 import { Container, Row, Col, Card, ListGroup, Button } from 'react-bootstrap';
 import './HealthServiceInstance1.css';
-import NavigationBar from './NavigationBar';
+import NavigationBar from '../NavigationBar';
 
 export function HealthServiceInstance1() {
     const service = {

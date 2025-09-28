@@ -1,6 +1,6 @@
 import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
 import './ClinicInstance1.css';
-import NavigationBar from './NavigationBar';
+import NavigationBar from '../NavigationBar';
 
 export function ClinicInstance1() {
     // temp clinic info
