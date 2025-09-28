@@ -1,9 +1,13 @@
 import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
 import './PharmacyInstance1.css';
 import NavigationBar from '../NavigationBar';
+import { useParams } from 'react-router-dom';
 
 export function PharmacyInstance1() {
-    const pharmacy = {
+
+    const { id } = useParams() 
+
+    const pharmacy1 = {
         id: 2,
         name: "East Austin Community Pharmacy",
         address: "2301 East 7th Street, Austin, TX 78702",
@@ -22,6 +26,9 @@ export function PharmacyInstance1() {
         ],
         mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123"
     };
+
+    const pharmacies = [pharmacy1]
+    const pharmacy = pharmacies[id]
 
     return (
         <>

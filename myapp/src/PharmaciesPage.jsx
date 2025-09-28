@@ -3,6 +3,8 @@ import pharmacies from "./pharmacies.sample.json";
 import NavigationBar from "./NavigationBar.jsx"
 
 export default function PharmaciesPage() {
+  const pharmacyLink = "/pharmacy"
+
   const columns = [
     { render: (it) => <>Address: {it.address}</> },
     { render: (it) => <>Open Now: {it.open_now ? "Yes" : "No"}</> },
@@ -27,6 +29,7 @@ export default function PharmaciesPage() {
         totalLabel="Pharmacies"
         items={pharmacies}
         columns={columns}
+        instanceBasePath={pharmacyLink}
         note="links to instances not implemented yet"
       />
 

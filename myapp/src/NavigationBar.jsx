@@ -1,5 +1,6 @@
 import { Navbar, Container, Nav, Button } from 'react-bootstrap';
 import './NavigationBar.css';
+import { Link } from "react-router-dom";
 import { useState } from 'react';
 
 function NavigationBar() {
@@ -16,7 +17,7 @@ function NavigationBar() {
         onToggle={setExpanded}
       >
         <Container>
-          <Navbar.Brand href="#home" className="fw-bold fs-3 text-primary">
+          <Navbar.Brand as={Link} to="/" className="fw-bold fs-3 text-primary">
             MyHealthMatters
           </Navbar.Brand>
           
@@ -24,11 +25,10 @@ function NavigationBar() {
           
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="me-auto">
-              <Nav.Link href="#home">Home</Nav.Link>
-              <Nav.Link href="#services">Health Services</Nav.Link>
-              <Nav.Link href="#testimonials">Clinics</Nav.Link>
-              <Nav.Link href="#contact">Pharmacies</Nav.Link>
-              <Nav.Link href="#about">About</Nav.Link>
+              <Nav.Link as={Link} to="/">Home</Nav.Link>
+              <Nav.Link as={Link} to="/services">Health Services</Nav.Link>
+              <Nav.Link as={Link} to="/clinics">Clinics</Nav.Link>
+              <Nav.Link as={Link} to="/pharmacies">Pharmacies</Nav.Link>
             </Nav>
             
           </Navbar.Collapse>

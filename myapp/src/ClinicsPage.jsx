@@ -4,6 +4,8 @@ import "./ModelPages.css";
 import NavigationBar from "./NavigationBar.jsx"
 
 export default function ClinicsPage() {
+    const clinicLink = "/clinic"
+    
     const columns = [
         { render: (it) => <>Address: {it.address}</> },
         { render: (it) => <>Accepts Uninsured: {it.accepts_uninsured ? "Yes" : "No"}</> },
@@ -28,6 +30,7 @@ export default function ClinicsPage() {
                 totalLabel="Clinics"
                 items={clinics}
                 columns={columns}
+                instanceBasePath={clinicLink}
                 note="Filtering/sorting will be added in Phase III."
             />
 

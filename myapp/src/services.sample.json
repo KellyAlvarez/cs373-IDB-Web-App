@@ -1,6 +1,6 @@
 [
   {
-    "id": 501,
+    "id": 0,
     "name": "Mental Health Counseling",
     "category": "mental-health",
     "eligibility": "<=200%FPL",
@@ -8,7 +8,7 @@
     "telehealth_supported": true
   },
   {
-    "id": 502,
+    "id": 1,
     "name": "Dental Care",
     "category": "dental",
     "eligibility": "<=250%FPL",
@@ -16,7 +16,7 @@
     "telehealth_supported": false
   },
   {
-    "id": 503,
+    "id": 2,
     "name": "Immunizations",
     "category": "immunizations",
     "eligibility": "all",

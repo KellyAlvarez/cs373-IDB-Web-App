@@ -1,10 +1,14 @@
 import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
 import './ClinicInstance1.css';
 import NavigationBar from '../NavigationBar';
+import { useParams } from 'react-router-dom';
+
 
 export function ClinicInstance1() {
+
+    const { id } = useParams() 
     // temp clinic info
-    const clinic = {
+    const clinic1 = {
         id: 1,
         name: "Austin Community Health Center",
         address: "1823 East 12th Street, Austin, TX 78702",
@@ -25,6 +29,10 @@ export function ClinicInstance1() {
         connectedPharmacies: ["CVS Pharmacy (0.5 mi)", "Walgreens (0.8 mi)"],
         facultyImage: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3MDk2NzY4MDB8MA&ixlib=rb-4.1.0&q=80&w=300"
     };
+
+    const clinics = [clinic1]
+
+    const clinic = clinics[id]
 
     return (
         <>

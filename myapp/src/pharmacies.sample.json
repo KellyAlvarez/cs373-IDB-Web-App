@@ -1,6 +1,6 @@
 [
   {
-    "id": 901,
+    "id": 0,
     "name": "Community Pharmacy East",
     "address": "456 MLK Blvd, Austin, TX 78702",
     "open_now": true,
@@ -10,7 +10,7 @@
     "accepts_medicaid": true
   },
   {
-    "id": 902,
+    "id": 1,
     "name": "River City Pharmacy",
     "address": "2200 Riverside Dr, Austin, TX 78741",
     "open_now": false,
@@ -20,7 +20,7 @@
     "accepts_medicaid": true
   },
   {
-    "id": 903,
+    "id": 2,
     "name": "North Loop Pharmacy",
     "address": "1200 North Loop Blvd, Austin, TX 78756",
     "open_now": true,

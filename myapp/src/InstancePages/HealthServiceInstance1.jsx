@@ -1,9 +1,14 @@
 import { Container, Row, Col, Card, ListGroup, Button } from 'react-bootstrap';
 import './HealthServiceInstance1.css';
 import NavigationBar from '../NavigationBar';
+import { useParams } from 'react-router-dom';
+
 
 export function HealthServiceInstance1() {
-    const service = {
+
+    const { id } = useParams() 
+
+    const service1 = {
         id: 1,
         serviceType: "Mental Health Counseling",
         eligibility: "All ages, All genders",
@@ -13,8 +18,14 @@ export function HealthServiceInstance1() {
         distance: "Within 10 miles",
         connectedPharmacies: ["CVS Pharmacy (1.2 mi)", "Oak Hill Meds (2.5 mi)"],
         connectedClinics: ["Austin Community Health Center", "Southside Family Clinic"],
+        connnectedClinicsIndexes: [0, 1],
         image: "https://images.unsplash.com/photo-1573497491208-6b1acb260507?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
     };
+
+    const services = [service1] 
+
+    const service = services[id]
+
 
     return (
         <>

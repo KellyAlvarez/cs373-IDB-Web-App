@@ -3,6 +3,9 @@ import services from "./services.sample.json";
 import NavigationBar from "./NavigationBar.jsx"
 
 export default function ServicesPage() {
+
+    const serviceLink = "/service"
+
     const columns = [
         { render: (it) => <>Category: {it.category}</> },
         { render: (it) => <>Eligibility: {it.eligibility}</> },
@@ -27,6 +30,7 @@ export default function ServicesPage() {
                 totalLabel="Health Services"
                 items={services}
                 columns={columns}
+                instanceBasePath={serviceLink}
                 note="Links to clinics/pharmacies will be wired later."
             />
 
