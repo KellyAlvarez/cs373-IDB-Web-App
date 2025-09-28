@@ -1,31 +1,32 @@
 import { Container, Row, Col, Card, ListGroup, Button } from 'react-bootstrap';
 import './HealthServiceInstance1.css';
+import servicesjson from "../services.sample.json";
 import NavigationBar from '../NavigationBar';
 import { useParams } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 
 export function HealthServiceInstance1() {
 
-    const { id } = useParams() 
-
-    const service1 = {
-        id: 1,
-        serviceType: "Mental Health Counseling",
-        eligibility: "All ages, All genders",
-        locations: ["East Austin Wellness Center", "Downtown Behavioral Health Unit"],
-        cost: "$25/session with sliding scale options",
-        deliveryModes: ["In-Person", "Telehealth", "Mobile Unit"],
-        distance: "Within 10 miles",
-        connectedPharmacies: ["CVS Pharmacy (1.2 mi)", "Oak Hill Meds (2.5 mi)"],
-        connectedClinics: ["Austin Community Health Center", "Southside Family Clinic"],
-        connnectedClinicsIndexes: [0, 1],
-        image: "https://images.unsplash.com/photo-1573497491208-6b1acb260507?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    // routing stuff
+    const navigate = useNavigate();
+    const handleClick = (path) => {
+        navigate(path);
     };
+    const clinicLink = "/clinics"
+    const pharmacyLink = "/pharmacies"
 
-    const services = [service1] 
+    // service json info
+    const { id } = useParams()
+    const serviceData = servicesjson[id];
+    if (!serviceData) { // handle invalid id
+        return <div>Service not found</div>;
+    }
 
-    const service = services[id]
-
+    // temp service info
+    const service = {
+        ...serviceData,
+    };
 
     return (
         <>
@@ -39,11 +40,11 @@ export function HealthServiceInstance1() {
                                 <Card.Img
                                     variant="top"
                                     src={service.image}
-                                    alt={service.serviceType}
+                                    alt={service.name}
                                     className="service-image"
                                 />
                                 <Card.Body>
-                                    <Card.Title className="service-title">{service.serviceType}</Card.Title>
+                                    <Card.Title className="service-title">{service.name}</Card.Title>
 
                                     <h5>Eligibility</h5>
                                     <p className="text-muted">{service.eligibility}</p>
@@ -52,7 +53,7 @@ export function HealthServiceInstance1() {
                                     <p className="text-muted">{service.locations.join(", ")}</p>
 
                                     <h5>Cost</h5>
-                                    <p className="text-muted">{service.cost}</p>
+                                    <p className="text-muted">{service.cost_level}</p>
 
                                     <h5>Delivery Modes</h5>
                                     <p className="text-muted">{service.deliveryModes.join(", ")}</p>
@@ -112,7 +113,7 @@ export function HealthServiceInstance1() {
                                 <iframe
                                     width="100%"
                                     height="315"
-                                    src="https://www.youtube.com/embed/fvYRjJ45IBY?si=iHAggNT8dACi43Dg"
+                                    src={service.video}
                                     title="Educational video about mental health counseling"
                                     frameBorder="0"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

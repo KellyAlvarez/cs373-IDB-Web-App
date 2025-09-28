@@ -5,7 +5,15 @@
     "category": "mental-health",
     "eligibility": "<=200%FPL",
     "cost_level": "sliding",
-    "telehealth_supported": true
+    "telehealth_supported": true,
+    "locations": ["East Austin Wellness Center", "Downtown Behavioral Health Unit"],
+    "deliveryModes": ["In-Person","Telehealth","Mobile Unit"],
+    "distance": "Within 10 miles",
+    "connectedPharmacies": ["CVS Pharmacy (1.2 mi)", "Oak Hill Meds (2.5 mi)"],
+    "connectedClinics": ["East Austin Wellness Center", "Downtown Behavioral Health Unit"],
+    "connnectedClinicsIndexes": [0,1],
+    "image": "https://images.unsplash.com/photo-1573497491208-6b1acb260507?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    "video": "https://www.youtube.com/embed/fvYRjJ45IBY?si=iHAggNT8dACi43Dg"
   },
   {
     "id": 1,
@@ -13,14 +21,30 @@
     "category": "dental",
     "eligibility": "<=250%FPL",
     "cost_level": "low",
-    "telehealth_supported": false
+    "telehealth_supported": false,
+    "locations": ["North Austin Dentist", "Downtown Dentist"],
+    "deliveryModes": ["In-Person"],
+    "distance": "Within 10 miles",
+    "connectedPharmacies": ["CVS Pharmacy (0.8 mi)", "Oak Hill Meds (1.5 mi)"],
+    "connectedClinics": ["North Austin Dentist", "Downtown Dentist"],
+    "connnectedClinicsIndexes": [0,1],
+    "image": "https://plus.unsplash.com/premium_photo-1661775868038-77ae66913504?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8ZGVudGFsJTIwY2FyZXxlbnwwfHwwfHx8MA%3D%3D",
+    "video": "https://www.youtube.com/embed/CKHrWfEH9JI?si=0G1n_1AZdgbkYEjK"
   },
   {
     "id": 2,
     "name": "Immunizations",
     "category": "immunizations",
     "eligibility": "all",
-    "cost_level": "free",
-    "telehealth_supported": false
+    "cost_level": "low-cost",
+    "telehealth_supported": true,
+    "locations": ["Westlake Clinic", "East Austin Clinic"],
+    "deliveryModes": ["In-Person","Telehealth"],
+    "distance": "Within 3 miles",
+    "connectedPharmacies": ["CVS Pharmacy (1.5 mi)", "Oak Hill Meds (3.0 mi)"],
+    "connectedClinics": ["Westlake Clinic", "East Austin Clinic"],
+    "connnectedClinicsIndexes": [0,1],
+    "image": "https://images.unsplash.com/photo-1576765974004-1fcdcab09015?q=80&w=1178&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    "video": "https://www.youtube.com/embed/-P_lgZFUHTs?si=TNb4xhkc4ieFxUYM"
   }
 ]
