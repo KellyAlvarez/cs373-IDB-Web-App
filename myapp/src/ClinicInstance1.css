@@ -10,8 +10,8 @@
 }
 
 .clinic-title {
-  /* underline */
-  border-bottom: 2px solid #000000;
+  font-weight: bold;
+  border-bottom: 2px solid #000000; /* underline */
   padding-bottom: 0.5rem;
 }
 
