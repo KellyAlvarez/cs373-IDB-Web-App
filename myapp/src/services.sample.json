@@ -1,0 +1,26 @@
+[
+  {
+    "id": 501,
+    "name": "Mental Health Counseling",
+    "category": "mental-health",
+    "eligibility": "<=200%FPL",
+    "cost_level": "sliding",
+    "telehealth_supported": true
+  },
+  {
+    "id": 502,
+    "name": "Dental Care",
+    "category": "dental",
+    "eligibility": "<=250%FPL",
+    "cost_level": "low",
+    "telehealth_supported": false
+  },
+  {
+    "id": 503,
+    "name": "Immunizations",
+    "category": "immunizations",
+    "eligibility": "all",
+    "cost_level": "free",
+    "telehealth_supported": false
+  }
+]

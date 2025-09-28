@@ -1,0 +1,29 @@
+[
+  {
+    "id": 101,
+    "name": "Eastside Community Health Center",
+    "address": "123 Austin Ave, Austin, TX 78702",
+    "accepts_uninsured": true,
+    "accepts_medicaid": true,
+    "hours": "Mon–Fri 8am–6pm",
+    "services_count": 12
+  },
+  {
+    "id": 102,
+    "name": "South Austin Family Clinic",
+    "address": "987 Lamar Blvd, Austin, TX 78704",
+    "accepts_uninsured": true,
+    "accepts_medicaid": false,
+    "hours": "Mon–Sat 9am–5pm",
+    "services_count": 8
+  },
+  {
+    "id": 103,
+    "name": "Northside Dental & Primary Care",
+    "address": "33 Research Blvd, Austin, TX 78758",
+    "accepts_uninsured": false,
+    "accepts_medicaid": true,
+    "hours": "Mon–Fri 8am–5pm",
+    "services_count": 10
+  }
+]

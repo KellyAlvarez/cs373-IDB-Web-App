@@ -1,0 +1,26 @@
+.model-page-container {
+  padding-top: 90px;
+  padding-bottom: 40px;
+  background-color: #ffffff;
+}
+
+.model-card {
+  border: 1px solid #cfe2ff;    /* light blue border */
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.model-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2); /* Bootstrap blue */
+}
+
+.model-title {
+  color: #0d6efd; /* Bootstrap primary blue */
+  font-weight: 600;
+}
+
+.model-attributes li {
+  font-size: 0.9rem;
+  color: #495057;
+}
