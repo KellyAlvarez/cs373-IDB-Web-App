@@ -16,6 +16,9 @@ export function HealthServiceInstance1() {
     const clinicLink = "/clinics"
     const pharmacyLink = "/pharmacies"
 
+    const handleViewClinic = (id) => navigate(`/clinic/${id}`);
+    const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
+
     // service json info
     const { id } = useParams()
     const serviceData = servicesjson[id];
@@ -76,11 +79,14 @@ export function HealthServiceInstance1() {
                                             key={i}
                                             className="connected-item d-flex justify-content-between align-items-center"
                                         >
-                                            <span>{clinic}</span>
-                                            <Button size="sm" variant="light">View</Button>
+                                            <span>{clinic.name}</span>
+                                            <Button onClick={() => handleViewClinic(clinic.id)} size="sm" variant="light">View</Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
+                                <Button onClick={() => handleClick(clinicLink)} variant="dark" size="sm" className="rounded-pill">
+                                    Learn More
+                                </Button>
                             </Card>
 
                             {/* Connected Pharmacies */}
@@ -94,11 +100,14 @@ export function HealthServiceInstance1() {
                                             key={i}
                                             className="connected-item d-flex justify-content-between align-items-center"
                                         >
-                                            <span>{pharmacy}</span>
-                                            <Button size="sm" variant="light">View</Button>
+                                            <span>{pharmacy.name}</span>
+                                            <Button onClick={() => handleViewPharmacy(pharmacy.id)} size="sm" variant="light">View</Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
+                                <Button onClick={() => handleClick(pharmacyLink)} variant="dark" size="sm" className="rounded-pill">
+                                    Learn More
+                                </Button>
                             </Card>
                         </Col>
                     </Row>

@@ -16,6 +16,9 @@ export function ClinicInstance1() {
     const serviceLink = "/services"
     const pharmacyLink = "/pharmacies"
 
+    const handleViewService = (id) => navigate(`/service/${id}`);
+    const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
+
     // clinic json info
     const { id } = useParams()
     const clinicData = clinicjson[id];
@@ -129,7 +132,8 @@ export function ClinicInstance1() {
                                 <ListGroup variant="flush">
                                     {clinic.connectedServices.map((service, index) => (
                                         <ListGroup.Item key={index} className="justify-content-between align-items-center">
-                                            <span>{service}</span>
+                                            <span>{service.name}</span>
+                                            <Button onClick={() => handleViewService(service.id)} size="sm" variant="light">View</Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
@@ -146,7 +150,8 @@ export function ClinicInstance1() {
                                 <ListGroup variant="flush">
                                     {clinic.connectedPharmacies.map((pharmacy, index) => (
                                         <ListGroup.Item key={index} className="justify-content-between align-items-center">
-                                            <span>{pharmacy}</span>
+                                            <span>{pharmacy.name}</span>
+                                            <Button onClick={() => handleViewPharmacy(pharmacy.id)} size="sm" variant="light">View</Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>

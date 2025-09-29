@@ -11,7 +11,7 @@ export default function ServicesPage() {
         { render: (it) => <>Eligibility: {it.eligibility}</> },
         { render: (it) => <>Cost Level: {it.cost_level}</> },
         { render: (it) => <>Telehealth: {it.telehealth_supported ? "Yes" : "No"}</> },
-        { render: () => <>Related models will be linked later</> }
+        { render: (it) => <>Distance: {it.distance}</> }
     ];
 
     return (
