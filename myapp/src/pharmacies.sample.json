@@ -1,0 +1,98 @@
+[
+  {
+    "id": 0,
+    "name": "CVS Pharmacy",
+    "address": "456 MLK Blvd, Austin, TX 78702",
+    "open_now": true,
+    "open_24h": false,
+    "offers_immunizations": true,
+    "low_cost_generics_program": true,
+    "accepts_medicaid": true,
+    "hours": "Monday–Friday: 8:00 AM – 8:00 PM, Saturday: 9:00 AM – 6:00 PM, Sunday: Closed",
+    "deliveryAvailable": ["telehelp", "mobile", "inperson"],
+    "insurancesAccepted": ["Medicaid", "Medicare Part D", "Private Insurance", "Uninsured Welcome"],
+    "distance": "1.1 miles from your location",
+    "pharmacists": ["Dr. Emily Carter, PharmD", "Jonathan Lee, RPh"],
+    "contactInfo": "(512) 555-4321",
+    "connectedClinics": [
+      { "id": 0, "name": "Austin Community Health Center" },
+      { "id": 1, "name": "East Austin Medical Group" },
+      { "id": 2, "name": "Austin Regional Clinic" }
+    ],
+    "connectedServices": [
+      { "id": 0, "name": "Diabetes Management" },
+      { "id": 1, "name": "Prenatal Care" },
+      { "id": 2, "name": "Hypertension Treatment" }
+    ],
+    "images": [
+        "https://images.unsplash.com/photo-1728196889259-a00cc04ed172?q=80&w=1330&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.unsplash.com/photo-1642055514517-7b52288890ec?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.unsplash.com/photo-1580281658223-9b93f18ae9ae?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    ],
+    "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123"
+  },
+  {
+    "id": 1,
+    "name": "River City Pharmacy",
+    "address": "2200 Riverside Dr, Austin, TX 78741",
+    "open_now": false,
+    "open_24h": false,
+    "offers_immunizations": false,
+    "low_cost_generics_program": true,
+    "accepts_medicaid": true,
+    "hours": "Monday–Friday: 9:00 AM – 8:00 PM, Saturday: 10:00 AM – 6:00 PM, Sunday: Closed",
+    "deliveryAvailable": ["telehelp", "mobile", "inperson"],
+    "insurancesAccepted": ["Medicaid", "Private Insurance", "Uninsured Welcome"],
+    "distance": "2.3 miles from your location",
+    "pharmacists": ["Dr. Rachel Nguyen, PharmD", "Michael Thompson, RPh"],
+    "contactInfo": "(512) 686-5755",
+    "connectedClinics": [
+      { "id": 0, "name": "Austin Community Health Center" },
+      { "id": 1, "name": "East Austin Medical Group" },
+      { "id": 2, "name": "Austin Regional Clinic" }
+    ],
+    "connectedServices": [
+      { "id": 0, "name": "Diabetes Management" },
+      { "id": 1, "name": "Prenatal Care" },
+      { "id": 2, "name": "Hypertension Treatment" }
+    ],
+    "images": [
+        "https://images.unsplash.com/photo-1580281658223-9b93f18ae9ae?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjZ8fHBoYXJtYWN5fGVufDB8fDB8fHww",
+        "https://plus.unsplash.com/premium_photo-1661767467267-08646b9d8ed0?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NjF8fHBoYXJtYWN5fGVufDB8fDB8fHww",
+        "https://plus.unsplash.com/premium_photo-1681995748779-133f0aff78c0?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8ODF8fHBoYXJtYWN5fGVufDB8fDB8fHww"
+    ],
+    "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123"
+  },
+  {
+    "id": 2,
+    "name": "Walgreens Pharmacy",
+    "address": "1200 North Loop Blvd, Austin, TX 78756",
+    "open_now": true,
+    "open_24h": true,
+    "offers_immunizations": true,
+    "low_cost_generics_program": false,
+    "accepts_medicaid": false,
+    "hours": "Monday–Friday: 8:00 AM – 8:00 PM, Saturday-Sunday: 8:00 AM – 5:00 PM",
+    "deliveryAvailable": ["telehelp", "mobile", "inperson"],
+    "insurancesAccepted": ["Medicaid", "Private Insurance", "Uninsured Welcome"],
+    "distance": "3.6 miles from your location",
+    "pharmacists": ["Dr. Lentz, PharmD", "Kayla Duran, RPh"],
+    "contactInfo": "(512) 512-9283",
+    "connectedClinics": [
+      { "id": 0, "name": "Clinica Hispana Rubymed" },
+      { "id": 1, "name": "Austin Women's Health Center" },
+      { "id": 2, "name": "Austin Regional Clinic" }
+    ],
+    "connectedServices": [
+      { "id": 0, "name": "Dental Care" },
+      { "id": 1, "name": "Mental Health Service" },
+      { "id": 2, "name": "Physical Therapy" }
+    ],
+    "images": [
+        "https://images.unsplash.com/photo-1648091855047-9e6a97f9e52b?q=80&w=1182&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.unsplash.com/photo-1652376252883-1e3ebe136844?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.unsplash.com/photo-1597121870960-7b5391b88b84?q=80&w=1082&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    ],
+    "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123"
+  }
+]

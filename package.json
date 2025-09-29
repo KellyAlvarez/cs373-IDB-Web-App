@@ -1,5 +1,5 @@
 {
   "dependencies": {
-    "@gitbeaker/node": "^35.8.1"
+    "lucide-react": "^0.544.0"
   }
 }

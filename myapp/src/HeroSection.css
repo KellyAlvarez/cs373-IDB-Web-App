@@ -1,22 +1,22 @@
 /* HeroSection.css */
 
 .hero-section {
-  width: 100%;
-  background: linear-gradient(135deg, #0d6efd, #4e7df5); /* or var(--bs-primary) */
-  min-height: calc(100vh - 56px); /* 56px is default Bootstrap navbar height */
-  color: white;
+  background: linear-gradient(135deg, #0d6efd, #4e7df5);
+  min-height: calc(100vh - 56px); /* full viewport minus navbar */
+  color: white; 
+  /* Optional: To remove any default margins/paddings that might prevent full width */
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  /* Optional: To prevent horizontal scrollbar if content is wider than viewport */
+  overflow-x: hidden;
   display: flex;
-  align-items: center;
-}
-
-.hero-section .container {
-  padding-left: 0;
-  padding-right: 0;
+  flex-direction: column;
+  justify-content: center; /* vertical centering */
 }
 
 .hero-row {
   align-items: center;
-  gap: 3rem;
+  width: 100%; 
 }
 
 .hero-badge {
@@ -82,3 +82,16 @@
   right: 0;
   margin: 1rem;
 }
+
+.hero-buttons-wrapper {
+  justify-content: flex-start; /* aligns buttons with the left edge of text */
+}
+
+.hero-highlights-wrapper {
+  justify-content: flex-start; /* aligns badges with text left */
+}
+
+.hero-buttons > * {
+  margin-right: 10px; /* adds space between buttons */
+}
+
