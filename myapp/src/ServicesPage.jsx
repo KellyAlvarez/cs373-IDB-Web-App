@@ -20,7 +20,7 @@ export default function ServicesPage() {
                 NavigationBar
             />
 
-            <div className="bg-primary text-white py-4 mb-4 text-center rounded">
+            <div className="bg-primary text-white py-4 mb-4 text-center rounded" style={{ marginTop: "30px" }}>
                 <h1 className="mb-0">Health Services</h1>
                 <p className="mb-0">Discover community health programs and services tailored to your needs</p>
             </div>
@@ -31,7 +31,7 @@ export default function ServicesPage() {
                 items={services}
                 columns={columns}
                 instanceBasePath={serviceLink}
-                note="Links to clinics/pharmacies will be wired later."
+                note=""
             />
 
         </>

@@ -40,11 +40,11 @@ export default function ModelGrid({ title, totalLabel, items, columns, instanceB
             <Card onClick = {() => handleClick(item.id)} className="h-100 model-card">
               <Card.Body>
                 <Card.Title className="model-title">{item.name}</Card.Title>
-                <ul className="mb-0 ps-3 model-attributes">
+                <div className="mb-0 ps-3 model-attributes">
                   {columns.map((c, i) => (
-                    <li key={i}>{c.render(item)}</li>
+                    <p key={i}>{c.render(item)}</p>
                   ))}
-                </ul>
+                </div>
               </Card.Body>
             </Card>
           </Col>

@@ -20,7 +20,7 @@ export default function ClinicsPage() {
                 NavigationBar
             />
 
-            <div className="bg-primary text-white py-4 mb-4 text-center rounded">
+            <div className="bg-primary text-white py-4 mb-4 text-center rounded" style={{ marginTop: "30px" }}>
                 <h1 className="mb-0">Clinics</h1>
                 <p className="mb-0">Find nearby low-cost clinics offering primary care and specialist appointments</p>
             </div>
@@ -31,7 +31,7 @@ export default function ClinicsPage() {
                 items={clinics}
                 columns={columns}
                 instanceBasePath={clinicLink}
-                note="Filtering/sorting will be added in Phase III."
+                note=""
             />
 
         </>
