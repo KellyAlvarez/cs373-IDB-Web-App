@@ -1,29 +1,119 @@
 [
   {
-    "id": 101,
+    "id": 0,
     "name": "Eastside Community Health Center",
     "address": "123 Austin Ave, Austin, TX 78702",
     "accepts_uninsured": true,
     "accepts_medicaid": true,
     "hours": "Mon–Fri 8am–6pm",
-    "services_count": 12
+    "services_count": 12,
+    "faculty": [
+      "Dr. Maria Rodriguez (Family Medicine)",
+      "Dr. James Chen (Internal Medicine)"
+    ],
+    "insurancesAccepted": ["Medicaid", "Medicare", "CHIP", "Uninsured Welcome"],
+    "appointments": "Same-day appointments available, Walk-ins accepted",
+    "distance": "2.3 miles from your location",
+    "contactInfo": "(512) 978-9015",
+    "specialties": [
+      "Primary Care",
+      "Pediatrics",
+      "Women's Health",
+      "Behavioral Health"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=1173&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjbGluaWMlMjBidWlsZGluZ3xlbnwwfHx8fDE3MDk2NzY4MDB8MA&ixlib=rb-4.1.0&q=80&w=600",
+      "https://images.unsplash.com/photo-1679496124845-ac6957c8bffd?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    ],
+    "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123",
+    "connectedPharmacies": [
+      { "id": 1, "name": "CVS Pharmacy (0.5 mi)" },
+      { "id": 2, "name": "Oak Hill Meds (0.8 mi)" }
+    ],
+    "connectedServices": [
+      { "id": 0, "name": "Immunizations" },
+      { "id": 1, "name": "Physical Therapy" },
+      { "id": 2, "name": "Mental Health Counseling" }
+    ],
+    "facultyImage": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3MDk2NzY4MDB8MA&ixlib=rb-4.1.0&q=80&w=300"
   },
   {
-    "id": 102,
+    "id": 1,
     "name": "South Austin Family Clinic",
     "address": "987 Lamar Blvd, Austin, TX 78704",
     "accepts_uninsured": true,
     "accepts_medicaid": false,
     "hours": "Mon–Sat 9am–5pm",
-    "services_count": 8
+    "services_count": 8,
+    "faculty": [
+      "Dr. Maria Rodriguez (Family Medicine)",
+      "Dr. James Chen (Internal Medicine)"
+    ],
+    "insurancesAccepted": ["Medicaid", "Medicare", "CHIP", "Uninsured Welcome"],
+    "appointments": "Same-day appointments available, Walk-ins accepted",
+    "distance": "5.6 miles from your location",
+    "contactInfo": "(512) 689-5213",
+    "specialties": [
+      "Primary Care",
+      "Pediatrics",
+      "Women's Health",
+      "Behavioral Health"
+    ],
+    "images": [
+      "https://plus.unsplash.com/premium_photo-1667520569693-c61155e16869?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8ZmFtaWx5JTIwY2xpbmljfGVufDB8fDB8fHww",
+      "https://images.unsplash.com/photo-1612375689547-b5351e63050b?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGNsaW5pY3xlbnwwfHwwfHx8MA%3D%3D",
+      "https://images.unsplash.com/photo-1543839604-76538f2e3202?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fGZhbWlseSUyMGNsaW5pY3xlbnwwfHwwfHx8MA%3D%3D"
+    ],
+    "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123",
+    "connectedPharmacies": [
+      { "id": 1, "name": "CVS Pharmacy (1.5 mi)" },
+      { "id": 2, "name": "Oak Hill Meds (2.8 mi)" }
+    ],
+    "connectedServices": [
+      { "id": 0, "name": "Immunizations" },
+      { "id": 1, "name": "Physical Therapy" },
+      { "id": 2, "name": "Mental Health Counseling" }
+    ],
+    "facultyImage": "https://plus.unsplash.com/premium_photo-1661659446091-881de025023c?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8Y2xpbmljJTIwZmFjdWx0eXxlbnwwfHwwfHx8MA%3D%3D"
   },
   {
-    "id": 103,
+    "id": 2,
     "name": "Northside Dental & Primary Care",
     "address": "33 Research Blvd, Austin, TX 78758",
     "accepts_uninsured": false,
     "accepts_medicaid": true,
     "hours": "Mon–Fri 8am–5pm",
-    "services_count": 10
+    "services_count": 10,
+    "faculty": [
+      "Dr. Sanchez (Orthadontist)",
+      "Dr. Smith (Pediatric Dentistry)"
+    ],
+    "insurancesAccepted": ["Medicaid", "Medicare", "Uninsured Welcome"],
+    "appointments": "Same-day appointments available, Walk-ins accepted",
+    "distance": "5.3 miles from your location",
+    "contactInfo": "(512) 958-8763",
+    "specialties": [
+      "Dental Care",
+      "Cavities",
+      "Teeth Cleaning",
+      "Teeth Whitening"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "https://plus.unsplash.com/premium_photo-1682145291930-43b73e27446e?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "https://images.unsplash.com/photo-1684607633138-6cc13613369b?q=80&w=1331&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    ],
+    "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123",
+    "connectedPharmacies": [
+      { "id": 1, "name": "CVS Pharmacy (1.5 mi)" },
+      { "id": 2, "name": "Oak Hill Meds (3.8 mi)" }
+    ],
+    "connectedServices": [
+      { "id": 0, "name": "Teeth Cleaning" },
+      { "id": 1, "name": "Oral Exams" },
+      { "id": 2, "name": "Wisdom Tooth Removal" }
+    ],
+    "facultyImage": "https://images.unsplash.com/photo-1667133295308-9ef24f71952e?q=80&w=757&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   }
 ]

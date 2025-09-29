@@ -1,26 +1,33 @@
 import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
 import './PharmacyInstance1.css';
+import pharmaciesjason from "../pharmacies.sample.json";
 import NavigationBar from '../NavigationBar';
+import { useParams } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 export function PharmacyInstance1() {
+
+    // routing stuff
+    const navigate = useNavigate();
+    const handleClick = (path) => {
+        navigate(path);
+    };
+    const serviceLink = "/services"
+    const clincsLink = "/clinics"
+
+    const handleViewClinic = (id) => navigate(`/clinic/${id}`);
+    const handleViewService = (id) => navigate(`/service/${id}`);
+
+    // pharmacy json info
+    const { id } = useParams()
+    const pharmacyData = pharmaciesjason[id];
+    if (!pharmacyData) { // handle invalid id
+        return <div>Pharmacy not found</div>;
+    }
+
+    // temp pharmacy info
     const pharmacy = {
-        id: 2,
-        name: "East Austin Community Pharmacy",
-        address: "2301 East 7th Street, Austin, TX 78702",
-        hours: "Monday–Friday: 8:00 AM – 8:00 PM, Saturday: 9:00 AM – 6:00 PM, Sunday: Closed",
-        deliveryAvailable: ["telehelp", "mobile", "inperson"],
-        insurancesAccepted: ["Medicaid", "Medicare Part D", "Private Insurance", "Uninsured Welcome"],
-        distance: "1.1 miles from your location",
-        pharmacists: ["Dr. Emily Carter, PharmD", "Jonathan Lee, RPh"],
-        contactInfo: "(512) 555-4321",
-        connectedClinics: ["Austin Community Health Center", "East Austin Medical Group", "Austin Regional Clinic"],
-        connectedServices: ["Diabetes Management", "Prenatal Care", "Hypertension Treatment"],
-        images: [
-            "https://images.unsplash.com/photo-1728196889259-a00cc04ed172?q=80&w=1330&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-            "https://images.unsplash.com/photo-1642055514517-7b52288890ec?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-            "https://images.unsplash.com/photo-1580281658223-9b93f18ae9ae?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-        ],
-        mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123"
+        ...pharmacyData,
     };
 
     return (
@@ -81,13 +88,16 @@ export function PharmacyInstance1() {
                                             key={index}
                                             className="connected-item d-flex justify-content-between align-items-center"
                                         >
-                                            <span>{clinic}</span>
-                                            <Button variant="light" size="sm">
-                                                View Clinic
+                                            <span>{clinic.name}</span>
+                                            <Button onClick={() => handleViewClinic(clinic.id)} variant="light" size="sm">
+                                                View
                                             </Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
+                                <Button onClick={() => handleClick(clincsLink)} variant="dark" size="sm" className="rounded-pill">
+                                    Learn More
+                                </Button>
                             </Card>
                         </Col>
 
@@ -103,13 +113,16 @@ export function PharmacyInstance1() {
                                             key={index}
                                             className="connected-item d-flex justify-content-between align-items-center"
                                         >
-                                            <span>{service}</span>
-                                            <Button variant="light" size="sm">
-                                                Learn More
+                                            <span>{service.name}</span>
+                                            <Button onClick={() => handleViewService(service.id)} variant="light" size="sm">
+                                                View
                                             </Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
+                                <Button onClick={() => handleClick(serviceLink)} variant="dark" size="sm" className="rounded-pill">
+                                    Learn More
+                                </Button>
                             </Card>
                         </Col>
                     </Row>

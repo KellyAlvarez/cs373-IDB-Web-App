@@ -3,6 +3,8 @@ import pharmacies from "./pharmacies.sample.json";
 import NavigationBar from "./NavigationBar.jsx"
 
 export default function PharmaciesPage() {
+  const pharmacyLink = "/pharmacy"
+
   const columns = [
     { render: (it) => <>Address: {it.address}</> },
     { render: (it) => <>Open Now: {it.open_now ? "Yes" : "No"}</> },
@@ -17,7 +19,7 @@ export default function PharmaciesPage() {
         NavigationBar
       />
 
-      <div className="bg-primary text-white py-4 mb-4 text-center rounded">
+      <div className="bg-primary text-white py-4 mb-4 text-center rounded" style={{ marginTop: "30px" }}>
         <h1 className="mb-0">Pharmacies</h1>
         <p className="mb-0">Locate pharmacies that provide affordable prescriptions and convenient delivery options</p>
       </div>
@@ -27,7 +29,8 @@ export default function PharmaciesPage() {
         totalLabel="Pharmacies"
         items={pharmacies}
         columns={columns}
-        note="links to instances not implemented yet"
+        instanceBasePath={pharmacyLink}
+        note=""
       />
 
     </>

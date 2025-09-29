@@ -1,30 +1,36 @@
 import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
 import './ClinicInstance1.css';
+import clinicjson from "../clinics.sample.json";
 import NavigationBar from '../NavigationBar';
+import { useParams } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
+
 
 export function ClinicInstance1() {
+
+    // routing stuff
+    const navigate = useNavigate();
+    const handleClick = (path) => {
+        navigate(path);
+    };
+    const serviceLink = "/services"
+    const pharmacyLink = "/pharmacies"
+
+    const handleViewService = (id) => navigate(`/service/${id}`);
+    const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
+
+    // clinic json info
+    const { id } = useParams()
+    const clinicData = clinicjson[id];
+    if (!clinicData) { // handle invalid id
+        return <div>Clinic not found</div>;
+    }
+
     // temp clinic info
     const clinic = {
-        id: 1,
-        name: "Austin Community Health Center",
-        address: "1823 East 12th Street, Austin, TX 78702",
-        hours: "Monday-Friday: 7:00 AM - 7:00 PM, Saturday: 8:00 AM - 5:00 PM",
-        faculty: ["Dr. Maria Rodriguez (Family Medicine)", "Dr. James Chen (Internal Medicine)"],
-        insurancesAccepted: ["Medicaid", "Medicare", "CHIP", "Uninsured Welcome"],
-        appointments: "Same-day appointments available, Walk-ins accepted",
-        distance: "2.3 miles from your location",
-        contactInfo: "(512) 978-9015",
-        specialties: ["Primary Care", "Pediatrics", "Women's Health", "Behavioral Health"],
-        images: [
-            "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=1173&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-            "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjbGluaWMlMjBidWlsZGluZ3xlbnwwfHx8fDE3MDk2NzY4MDB8MA&ixlib=rb-4.1.0&q=80&w=600",
-            "https://images.unsplash.com/photo-1679496124845-ac6957c8bffd?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-        ],
-        mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123",
-        connectedServices: ["Immunizations", "Physical Therapy", "Mental Health Counseling"],
-        connectedPharmacies: ["CVS Pharmacy (0.5 mi)", "Walgreens (0.8 mi)"],
-        facultyImage: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3MDk2NzY4MDB8MA&ixlib=rb-4.1.0&q=80&w=300"
+        ...clinicData,
     };
+
 
     return (
         <>
@@ -121,21 +127,19 @@ export function ClinicInstance1() {
                             {/* Connected Health Services */}
                             <Card className="mb-4">
                                 <Card.Header className="services-header">
-                                    <h5 className="mb-0">Health Services Provided</h5>
+                                    <h5 className="mb-0">Related Health Services</h5>
                                 </Card.Header>
                                 <ListGroup variant="flush">
                                     {clinic.connectedServices.map((service, index) => (
-                                        <ListGroup.Item
-                                            key={index}
-                                            className="connected-item d-flex justify-content-between align-items-center"
-                                        >
-                                            <span>{service}</span>
-                                            <Button variant="light" size="sm">
-                                                Learn More
-                                            </Button>
+                                        <ListGroup.Item key={index} className="justify-content-between align-items-center">
+                                            <span>{service.name}</span>
+                                            <Button onClick={() => handleViewService(service.id)} size="sm" variant="light">View</Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
+                                <Button onClick={() => handleClick(serviceLink)} variant="dark" size="sm" className="rounded-pill">
+                                    Learn More
+                                </Button>
                             </Card>
 
                             {/* Connected Pharmacies */}
@@ -145,17 +149,15 @@ export function ClinicInstance1() {
                                 </Card.Header>
                                 <ListGroup variant="flush">
                                     {clinic.connectedPharmacies.map((pharmacy, index) => (
-                                        <ListGroup.Item
-                                            key={index}
-                                            className="connected-item d-flex justify-content-between align-items-center"
-                                        >
-                                            <span>{pharmacy}</span>
-                                            <Button variant="light" size="sm">
-                                                View Details
-                                            </Button>
+                                        <ListGroup.Item key={index} className="justify-content-between align-items-center">
+                                            <span>{pharmacy.name}</span>
+                                            <Button onClick={() => handleViewPharmacy(pharmacy.id)} size="sm" variant="light">View</Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
+                                <Button onClick={() => handleClick(pharmacyLink)} variant="dark" size="sm" className="rounded-pill">
+                                    Learn More
+                                </Button>
                             </Card>
                         </Col>
                     </Row>
