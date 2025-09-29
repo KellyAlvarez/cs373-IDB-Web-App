@@ -26,6 +26,7 @@ function NavigationBar() {
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="me-auto">
               <Nav.Link as={Link} to="/">Home</Nav.Link>
+              <Nav.Link as={Link} to="/about">About</Nav.Link>
               <Nav.Link as={Link} to="/services">Health Services</Nav.Link>
               <Nav.Link as={Link} to="/clinics">Clinics</Nav.Link>
               <Nav.Link as={Link} to="/pharmacies">Pharmacies</Nav.Link>

@@ -1,18 +1,20 @@
 import { Container, Row, Col, Button, Badge, Carousel } from 'react-bootstrap';
 import { Search, MapPin, Phone, ArrowRight } from "lucide-react";
 import './Overview.css';
+import { useNavigate } from "react-router-dom";
 
 export function Overview() {
+
   const steps1 = [
     {
       icon: <Search className="h-4 w-4 text-white" />,
-      title: "Click on Health Services on the dashboard",
-      description: "On the dashboard",
+      title: "Click on Health Services",
+      description: "Find health services on the navigation bar.",
       color: "bg-primary"
     },
     {
       icon: <MapPin className="h-4 w-4 text-white" />,
-      title: "View Services",
+      title: "View Health Services",
       description: "Explore available community health programs and services tailored to different needs.",
       color: "bg-success"
     },
@@ -28,19 +30,19 @@ export function Overview() {
     {
       icon: <Search className="h-4 w-4 text-white" />,
       title: "Click on Clinics",
-      description: "on the dashboard.",
+      description: "Locate clinics on the navigation bar.",
       color: "bg-primary"
     },
     {
       icon: <MapPin className="h-4 w-4 text-white" />,
       title: "View Clinics",
-      description: "Browse the list of nearby low-cost clinics with key details (hours, location, faculty, and accepted insurances).",
+      description: "Browse nearby clinics with their addresses, hours, and insurance information.",
       color: "bg-success"
     },
     {
       icon: <Phone className="h-4 w-4 text-white" />,
       title: "Sort By",
-      description: "Filter or sort clinics by distance, hours, or specialties to find the best match.",
+      description: "Sort or filter clinics by distance, delivery options, or insurances accepted.",
       color: "bg-info"
     }
   ];
@@ -49,7 +51,7 @@ export function Overview() {
     {
       icon: <Search className="h-4 w-4 text-white" />,
       title: "Click on Pharmacies",
-      description: "on the dashboard.",
+      description: "Locate pharmacies on the navigation bar.",
       color: "bg-primary"
     },
     {
@@ -70,14 +72,26 @@ export function Overview() {
 
   const titles = [ 
     "Health Services",
-    "Pharmacies",
-    "Clinics"
+    "Clinics",
+    "Pharmacies"
   ]
 
   const descriptions = [
     "Find nearby low-cost clinics offering primary care and specialist appointments.",
     "Discover community health programs and services tailored to your needs.",
     "Locate pharmacies that provide affordable prescriptions and convenient delivery options."
+  ]
+
+  const images =[
+    "https://images.unsplash.com/photo-1623658045230-605cb00c80d6?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    "https://images.unsplash.com/photo-1576602976047-174e57a47881?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+  ]
+
+  const route_link = [
+    "/services",
+    "/clinics",
+    "/pharmacies"
   ]
 
 
@@ -88,7 +102,7 @@ export function Overview() {
         <Carousel>
             {list_steps.map((step, index) => (
                 <Carousel.Item>
-                    <ModelCard title={titles[index]} description={descriptions[index]} steps={step}></ModelCard>
+                    <ModelCard title={titles[index]} description={descriptions[index]} steps={step} img_src={images[index]} instanceBasePath={route_link[index]}></ModelCard>
                 </Carousel.Item>
             ))}
         </Carousel>
@@ -97,7 +111,14 @@ export function Overview() {
 }
 
 
-function ModelCard({title, description, steps}) {
+function ModelCard({title, description, steps, img_src, instanceBasePath}) {
+
+    const navigate = useNavigate(); 
+
+    function handleClick() {
+        navigate(`${instanceBasePath}/`);
+    };
+
     return (
         <section className="py-5 bg-light">
         <Container>
@@ -124,7 +145,7 @@ function ModelCard({title, description, steps}) {
 
                 {/* Button */}
                 <div className="mt-4">
-                    <Button size="lg">
+                    <Button onClick={handleClick} size="lg">
                         Start Your Search <ArrowRight className="ms-2" />
                     </Button>
                 </div>
@@ -133,7 +154,7 @@ function ModelCard({title, description, steps}) {
             {/* Image */}
             <Col lg={6}>
                 <img
-                src="https://images.unsplash.com/photo-1530043123514-c01b94ef483b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkaXZlcnNlJTIwaGVhbHRoY2FyZSUyMGNvbW11bml0eSUyMHN1cHBvcnR8ZW58MXx8fHwxNzU4OTgzMDgwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
+                src={img_src}
                 alt="Diverse healthcare community"
                 className="img-fluid rounded shadow"
                 />

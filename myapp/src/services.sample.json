@@ -10,12 +10,12 @@
     "deliveryModes": ["In-Person","Telehealth","Mobile Unit"],
     "distance": "Within 10 miles",
     "connectedPharmacies": [
-      { "id": 1, "name": "CVS Pharmacy (1.2 mi)" },
-      { "id": 2, "name": "Oak Hill Meds (2.5 mi)" }
+      { "id": 0, "name": "CVS Pharmacy (1.2 mi)" },
+      { "id": 2, "name": "Walgreens (2.5 mi)" }
     ],
     "connectedClinics": [
-      { "id": 1, "name": "East Austin Wellness Center" },
-      { "id": 2, "name": "Downtown Behavioral Health Unit" }
+      { "id": 1, "name": "South Austin Family Clinic" },
+      { "id": 0, "name": "Eastside Community Center" }
     ],
     "connnectedClinicsIndexes": [0,1],
     "image": "https://images.unsplash.com/photo-1573497491208-6b1acb260507?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
@@ -32,12 +32,11 @@
     "deliveryModes": ["In-Person"],
     "distance": "Within 10 miles",
     "connectedPharmacies": [
-      { "id": 1, "name": "CVS Pharmacy (1.2 mi)" },
-      { "id": 2, "name": "Oak Hill Meds (2.5 mi)" }
+      { "id": 0, "name": "CVS Pharmacy (1.2 mi)" },
+      { "id": 2, "name": "Walgreens (2.5 mi)" }
     ],
     "connectedClinics": [
-      { "id": 1, "name": "North Austin Dentist" },
-      { "id": 2, "name": "Downtown Dentist" }
+      { "id": 2, "name": "Northside Dental & Primary Care" }
     ],
     "connnectedClinicsIndexes": [0,1],
     "image": "https://plus.unsplash.com/premium_photo-1661775868038-77ae66913504?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8ZGVudGFsJTIwY2FyZXxlbnwwfHwwfHx8MA%3D%3D",
@@ -54,12 +53,12 @@
     "deliveryModes": ["In-Person","Telehealth"],
     "distance": "Within 3 miles",
     "connectedPharmacies": [
-      { "id": 1, "name": "CVS Pharmacy (1.2 mi)" },
-      { "id": 2, "name": "Oak Hill Meds (2.5 mi)" }
+      { "id": 0, "name": "CVS Pharmacy (1.2 mi)" },
+      { "id": 2, "name": "Walgreens (2.5 mi)" }
     ],
     "connectedClinics": [
-      { "id": 1, "name": "Westlake Clini" },
-      { "id": 2, "name": "East Austin Clinic" }
+      { "id": 1, "name": "South Austin Family Clinic" },
+      { "id": 2, "name": "Northside Dental & Primary Care" }
     ],
     "connnectedClinicsIndexes": [0,1],
     "image": "https://images.unsplash.com/photo-1576765974004-1fcdcab09015?q=80&w=1178&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
