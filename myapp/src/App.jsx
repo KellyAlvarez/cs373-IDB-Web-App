@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import './App.css'
 import Home from './Home.jsx'
+import About from './About.jsx';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import ClinicsPage from './ClinicsPage.jsx'
 import ServicesPage from './ServicesPage.jsx'
