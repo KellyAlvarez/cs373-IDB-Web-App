@@ -1,9 +1,0 @@
-/* Ensure container appears below the fixed navbar */
-.welcome-container {
-  width: 100%;             /* full width */
-}
-
-/* Optional: make text bigger */
-.welcome-container h1 {
-  font-size: 3rem;
-}

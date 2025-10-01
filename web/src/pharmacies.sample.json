@@ -15,14 +15,14 @@
     "pharmacists": ["Dr. Emily Carter, PharmD", "Jonathan Lee, RPh"],
     "contactInfo": "(512) 555-4321",
     "connectedClinics": [
-      { "id": 0, "name": "Austin Community Health Center" },
-      { "id": 1, "name": "East Austin Medical Group" },
-      { "id": 2, "name": "Austin Regional Clinic" }
+      { "id": 0, "name": "Eastside Community Health Center" },
+      { "id": 1, "name": "South Austin Family Clinic" },
+      { "id": 2, "name": "Northside Dental & Primary Care" }
     ],
     "connectedServices": [
-      { "id": 0, "name": "Diabetes Management" },
-      { "id": 1, "name": "Prenatal Care" },
-      { "id": 2, "name": "Hypertension Treatment" }
+      { "id": 0, "name": "Mental Health Service" },
+      { "id": 1, "name": "Dental Care" },
+      { "id": 2, "name": "Immunizations" }
     ],
     "images": [
         "https://images.unsplash.com/photo-1728196889259-a00cc04ed172?q=80&w=1330&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
@@ -47,14 +47,14 @@
     "pharmacists": ["Dr. Rachel Nguyen, PharmD", "Michael Thompson, RPh"],
     "contactInfo": "(512) 686-5755",
     "connectedClinics": [
-      { "id": 0, "name": "Austin Community Health Center" },
-      { "id": 1, "name": "East Austin Medical Group" },
-      { "id": 2, "name": "Austin Regional Clinic" }
+      { "id": 0, "name": "Eastside Community Health Center" },
+      { "id": 1, "name": "South Austin Family Clinic" },
+      { "id": 2, "name": "Northside Dental & Primary Care" }
     ],
     "connectedServices": [
-      { "id": 0, "name": "Diabetes Management" },
-      { "id": 1, "name": "Prenatal Care" },
-      { "id": 2, "name": "Hypertension Treatment" }
+      { "id": 0, "name": "Mental Health Service" },
+      { "id": 1, "name": "Dental Care" },
+      { "id": 2, "name": "Immunizations" }
     ],
     "images": [
         "https://images.unsplash.com/photo-1580281658223-9b93f18ae9ae?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjZ8fHBoYXJtYWN5fGVufDB8fDB8fHww",
@@ -79,14 +79,14 @@
     "pharmacists": ["Dr. Lentz, PharmD", "Kayla Duran, RPh"],
     "contactInfo": "(512) 512-9283",
     "connectedClinics": [
-      { "id": 0, "name": "Clinica Hispana Rubymed" },
-      { "id": 1, "name": "Austin Women's Health Center" },
-      { "id": 2, "name": "Austin Regional Clinic" }
+      { "id": 0, "name": "Eastside Community Health Center" },
+      { "id": 1, "name": "South Austin Family Clinic" },
+      { "id": 2, "name": "Northside Dental & Primary Care" }
     ],
     "connectedServices": [
-      { "id": 0, "name": "Dental Care" },
-      { "id": 1, "name": "Mental Health Service" },
-      { "id": 2, "name": "Physical Therapy" }
+      { "id": 0, "name": "Mental Health Service" },
+      { "id": 1, "name": "Dental Care" },
+      { "id": 2, "name": "Immunizations" }
     ],
     "images": [
         "https://images.unsplash.com/photo-1648091855047-9e6a97f9e52b?q=80&w=1182&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",

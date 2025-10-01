@@ -1,8 +1,0 @@
-.navbar-top {
-  width: 100%;             /* full width */
-  position: fixed;         /* stick to top */
-  top: 0;
-  left: 0;
-  z-index: 1000;           /* stay above other content */
-  background-color: #2575fc; /* change as desired */
-}

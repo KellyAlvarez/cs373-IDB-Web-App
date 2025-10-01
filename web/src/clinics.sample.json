@@ -28,13 +28,12 @@
     ],
     "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123",
     "connectedPharmacies": [
-      { "id": 1, "name": "CVS Pharmacy (0.5 mi)" },
-      { "id": 2, "name": "Oak Hill Meds (0.8 mi)" }
+      { "id": 0, "name": "CVS Pharmacy (0.5 mi)" },
+      { "id": 1, "name": "River City Pharmacy (0.8 mi)" }
     ],
     "connectedServices": [
-      { "id": 0, "name": "Immunizations" },
-      { "id": 1, "name": "Physical Therapy" },
-      { "id": 2, "name": "Mental Health Counseling" }
+      { "id": 2, "name": "Immunizations" },
+      { "id": 0, "name": "Mental Health Counseling" }
     ],
     "facultyImage": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3MDk2NzY4MDB8MA&ixlib=rb-4.1.0&q=80&w=300"
   },
@@ -67,13 +66,12 @@
     ],
     "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123",
     "connectedPharmacies": [
-      { "id": 1, "name": "CVS Pharmacy (1.5 mi)" },
-      { "id": 2, "name": "Oak Hill Meds (2.8 mi)" }
+      { "id": 0, "name": "CVS Pharmacy (1.5 mi)" },
+      { "id": 2, "name": "Walgreens (2.8 mi)" }
     ],
     "connectedServices": [
-      { "id": 0, "name": "Immunizations" },
-      { "id": 1, "name": "Physical Therapy" },
-      { "id": 2, "name": "Mental Health Counseling" }
+      { "id": 2, "name": "Immunizations" },
+      { "id": 0, "name": "Mental Health Counseling" }
     ],
     "facultyImage": "https://plus.unsplash.com/premium_photo-1661659446091-881de025023c?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8Y2xpbmljJTIwZmFjdWx0eXxlbnwwfHwwfHx8MA%3D%3D"
   },
@@ -106,13 +104,11 @@
     ],
     "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.123456789!2d-97.7234567!3d30.2654321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDE1JzU1LjYiTiA5N8KwNDMnMjQuNCJX!5e0!3m2!1sen!2sus!4v1234567890123",
     "connectedPharmacies": [
-      { "id": 1, "name": "CVS Pharmacy (1.5 mi)" },
-      { "id": 2, "name": "Oak Hill Meds (3.8 mi)" }
+      { "id": 0, "name": "CVS Pharmacy (1.5 mi)" },
+      { "id": 2, "name": "Walgreens (2.8 mi)" }
     ],
     "connectedServices": [
-      { "id": 0, "name": "Teeth Cleaning" },
-      { "id": 1, "name": "Oral Exams" },
-      { "id": 2, "name": "Wisdom Tooth Removal" }
+      { "id": 1, "name": "Dental Care" }
     ],
     "facultyImage": "https://images.unsplash.com/photo-1667133295308-9ef24f71952e?q=80&w=757&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   }
