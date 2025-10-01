@@ -1,0 +1,97 @@
+/* HeroSection.css */
+
+.hero-section {
+  background: linear-gradient(135deg, #0d6efd, #4e7df5);
+  min-height: calc(100vh - 56px); /* full viewport minus navbar */
+  color: white; 
+  /* Optional: To remove any default margins/paddings that might prevent full width */
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  /* Optional: To prevent horizontal scrollbar if content is wider than viewport */
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical centering */
+}
+
+.hero-row {
+  align-items: center;
+  width: 100%; 
+}
+
+.hero-badge {
+  margin-bottom: 1rem;
+  padding: 0.5rem 1rem;
+}
+
+.hero-title {
+  font-size: 2.75rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.hero-subtitle {
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 576px) {
+  .hero-buttons {
+    flex-direction: row;
+  }
+}
+
+.hero-btn {
+  padding: 0.75rem 2rem;
+}
+
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.hero-image-wrapper {
+  position: relative;
+}
+
+.hero-image {
+  max-width: 100%;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.2);
+}
+
+.hero-badge-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 1rem;
+}
+
+.hero-badge-bottom {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  margin: 1rem;
+}
+
+.hero-buttons-wrapper {
+  justify-content: flex-start; /* aligns buttons with the left edge of text */
+}
+
+.hero-highlights-wrapper {
+  justify-content: flex-start; /* aligns badges with text left */
+}
+
+.hero-buttons > * {
+  margin-right: 10px; /* adds space between buttons */
+}
+
