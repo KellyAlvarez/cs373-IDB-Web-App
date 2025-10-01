@@ -9,10 +9,7 @@ import rohithImg from "./images/rohith.jpg";
 import NavigationBar from "./NavigationBar";
 import axios from "axios";
 
-/**
- * Map each teammate to every name/username/email variant that can appear
- * in GitLab's contributors list. Add more entries as you discover them.
- */
+
 const ALIASES = {
   "Sakshi Patel": ["Sakshi Patel", "sakshibpatelUT", "sakshi@"],
   "Rohith Karthikeyan": ["Rohith Karthikeyan", "Rohith K", "rkarthikeyan", "rohith@"],
@@ -36,7 +33,6 @@ function getAliasListForMember(memberName, ALIASES) {
   return [memberName];
 }
 
-// returns true if a commit (author_name/email) matches any alias for this member
 function commitMatchesMember(commit, memberName, ALIASES) {
   const aliases = getAliasListForMember(memberName, ALIASES);
 
@@ -55,7 +51,6 @@ function commitMatchesMember(commit, memberName, ALIASES) {
   return false;
 }
 
-// returns true if an issue author matches any alias for this member
 function issueMatchesMember(issue, memberName, ALIASES) {
   const aliases = getAliasListForMember(memberName, ALIASES);
 
@@ -143,7 +138,6 @@ export default function About() {
       const EXCLUDE_MERGE_COMMITS = true;
 
       try {
-        // helper to paginate commits
         async function getAllCommits() {
           const all = [];
           let page = 1;
@@ -168,7 +162,6 @@ export default function About() {
           return all;
         }
 
-        // helper to paginate issues
         async function getAllIssues() {
           const all = [];
           let page = 1;
@@ -190,18 +183,15 @@ export default function About() {
           return all;
         }
 
-        // Fetch commits + issues simultaneously
         const [allCommits, allIssues] = await Promise.all([
           getAllCommits(),
           getAllIssues(),
         ]);
 
-        // count for each member
         const newTeamArray = [];
         for (let i = 0; i < initialTeamMembers.length; i++) {
           const member = initialTeamMembers[i];
 
-          // Count commits
           let commitCount = 0;
           for (let j = 0; j < allCommits.length; j++) {
             if (commitMatchesMember(allCommits[j], member.name, ALIASES)) {
@@ -209,7 +199,6 @@ export default function About() {
             }
           }
 
-          // Count issues
           let issueCount = 0;
           for (let j = 0; j < allIssues.length; j++) {
             if (issueMatchesMember(allIssues[j], member.name, ALIASES)) {
@@ -234,7 +223,7 @@ export default function About() {
     }
 
     fetchAllStats();
-  }, []); // run once
+  }, []); 
 
   return (
     <>
@@ -309,11 +298,34 @@ export default function About() {
               <h2>Data &amp; Tools</h2>
               <p>
                 Data Source used in Phase 1:&nbsp;
-                <a
-                  href="https://data.austintexas.gov/"
-                >
-                  City of Austin Open Data Portal
-                </a>
+                <ul>
+                  <li>
+                    <a href = "https://data.austintexas.gov/Health-and-Community-Services/Austin-Public-Health-Locations/6v78-dj3u/about_data">
+                     Austin Public Health Locations
+                    </a>
+                  </li>
+                   <li>
+                    <a href = "https://data.hrsa.gov/tools/web-services">
+                     HRSA (Health Resources and Services Administration) Data API
+                    </a>
+                  </li>
+                   <li>
+                    <a href = "https://developers.google.com/maps/documentation/routes">
+                     Google Maps Routes API
+                    </a>
+                  </li>
+                  <li>
+                    <a href = "https://findtreatment.gov/">
+                     FindTreatment (treatment options)
+                    </a>
+                  </li>
+                  <li>
+                    <a href = "https://data.cms.gov/api-docs">
+                     Centers for Medicare & Medicaid Services Data API
+                    </a>
+                  </li>
+                </ul>
+
               </p>
               <div className="tool-grid">
                 <div className="tool-card">AWS - Website Hosting</div>
