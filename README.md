@@ -75,14 +75,16 @@
 3. Where is the nearest pharmacy that accepts my insurance?
 
 ## Git SHA:
-97e00168f12f799d446936bbbd405b4d2c8d1b73
+077f73a3536a9e0334acf2e41b025cf0a634d981
 
 ## Project Leader Phase 1:
 - Sakshi Patel: Proj
 
 ## Link to GitLab Pipelines
+https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines/2073229354
 
 ## Link to website 
+https://www.myhealthmatters.me/
 
 ## Estimated Completion Time/ member
 Sakshi Patel - 8 hours
