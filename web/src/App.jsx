@@ -1,85 +1,34 @@
-import { useMemo } from 'react';
-import './App.css';
+import { useState } from 'react'
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import './App.css'
+import Home from './Home.jsx'
+import About from './About.jsx';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import ClinicsPage from './ClinicsPage.jsx'
+import ServicesPage from './ServicesPage.jsx'
+import PharmaciesPage from './PharmaciesPage.jsx'
+import HealthServiceInstance1 from './InstancePages/HealthServiceInstance1.jsx';
+import ClinicInstance1 from './InstancePages/ClinicInstance1.jsx';
+import PharmacyInstance1 from './InstancePages/PharmacyInstance1.jsx'
 
-const features = [
-  {
-    title: 'Fast Build Pipeline',
-    description:
-      'Ensure every merge request builds and tests cleanly with the included GitLab CI pipeline.'
-  },
-  {
-    title: 'Modern Tooling',
-    description:
-      'Built with React 18 and Vite for an ultra-fast developer experience and hot module replacement.'
-  },
-  {
-    title: 'Accessible by Default',
-    description:
-      'Semantic HTML, focus management, and keyboard-friendly interactions baked in from the start.'
-  }
-];
-
-export default function App() {
-  const stats = useMemo(
-    () => [
-      { label: 'Hours spent cursing at AWS and gitlab CI', value: 6 },
-      { label: 'Active Contributors', value: 5 },
-      { label: 'Deploy Targets', value: 1 }
-    ],
-    []
-  );
+function App() {
 
   return (
-    <div className="app">
-      <header className="hero" role="banner">
-        <p className="badge">My Health Matters</p>
-        <h1>Launch your ideas faster with a clean starter kit.</h1>
-        <p className="subtitle">
-          This friendly landing page was scaffolded just for demonstrations. Customize the copy,
-          drop in your components, and you are production ready.
-        </p>
-        <div className="cta-group">
-          <a className="cta primary" href="#get-started">
-            Get started
-          </a>
-          <a className="cta secondary" href="https://vitejs.dev" target="_blank" rel="noreferrer">
-            Learn about Vite
-          </a>
-        </div>
-      </header>
-
-      <main className="content" role="main">
-        <section aria-labelledby="features-title" className="panel">
-          <h2 id="features-title">Why teams like this starter</h2>
-          <div className="feature-grid">
-            {features.map((feature) => (
-              <article key={feature.title} className="feature-card">
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="stats-title" className="panel stats">
-          <h2 id="stats-title">Snapshot of the project</h2>
-          <dl className="stat-grid">
-            {stats.map((stat) => (
-              <div key={stat.label} className="stat">
-                <dt>{stat.label}</dt>
-                <dd>{stat.value.toLocaleString()}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </main>
-
-      <footer className="footer" role="contentinfo">
-        <p>
-          Built with ❤️ using <a href="https://react.dev">React</a> and{' '}
-          <a href="https://vitejs.dev">Vite</a>.
-        </p>
-      </footer>
-    </div>
-  );
+    <>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/clinics" element={<ClinicsPage />}></Route>
+          <Route path="/pharmacies" element={<PharmaciesPage />}></Route>
+          <Route path="/services" element={<ServicesPage />}></Route>
+          <Route path="/service/:id" element={<HealthServiceInstance1 />} />
+          <Route path="/clinic/:id" element={<ClinicInstance1 />} />
+          <Route path="/pharmacy/:id" element={<PharmacyInstance1 />} />
+        </Routes>
+      </Router>
+    </>
+  )
 }
+
+export default App

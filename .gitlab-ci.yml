@@ -5,7 +5,8 @@ stages:
 build-job:
   stage: build
   image: node:20-alpine
-  rules: -if: $CI_COMMIT_BRANCH == "main"
+  only:
+    - main
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
@@ -32,26 +33,26 @@ deploy-web:
     - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
     - ls -la web/dist
 
-    # 1) Sync assets (single line)
+    #1. Sync assets
     - >
       aws s3 sync web/dist "s3://$S3_BUCKET"
       --exclude "index.html"
       --cache-control "public,max-age=31536000,immutable"
       --delete
 
-    # 2) Upload index.html (single line)
+    #2. Upload index.html
     - >
       aws s3 cp web/dist/index.html "s3://$S3_BUCKET/index.html"
       --cache-control "public,max-age=60"
       --content-type "text/html; charset=utf-8"
 
-    # 3) Invalidate only what's needed (single line)
+    #3. Invalidate only Index.html and root
     - >
       aws cloudfront create-invalidation
       --distribution-id "$CF_DIST_ID"
       --paths "/index.html" "/"
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+  only:
+    - main
   environment:
     name: production
     url: https://$PUBLIC_HOSTNAME
