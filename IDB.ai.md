@@ -20,8 +20,14 @@ invalidation on index.html so that changes to the website force the cached versi
 cloudfront serve the files currently on S3.
 
 **Sakshi:**
-- **JSX & CSS Layout Help:** Used ChatGPT to understand layout structuring in JSX and CSS. This improved component styling 
-and helped in frontend structure development.
+- **JSX, CSS:** I have very little experience in these two languages so I had to use AI in order to understand syntax and 
+basic topics in the languages. I was able to learn components in react that can be reused in multiple different jsx files. 
+
+- **About Me GitLab API:** I have never When I was trying to connect the issues and commit numbers with the About page, I 
+ran into an issue where the commit and issue counts for some team members, like mine (Sakshi), weren’t showing up correctly 
+because GitLab showed my contributions under two different accounts. At first I thought the problem was with how I was calling 
+the API, but AI helped me realize the real issue was with matching the contributor names and emails. I learned that I needed to 
+expand the alias list for each member to include all possible usernames and email variations they might use on GitLab.
 
 **Wenzhe:**
 - **Troubleshooting Blank Screens:** Troubleshooting blank screens: I used ChatGPT to debug why my model pages sometimes 
