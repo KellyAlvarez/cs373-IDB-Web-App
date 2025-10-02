@@ -78,7 +78,11 @@
 077f73a3536a9e0334acf2e41b025cf0a634d981
 
 ## Project Leader Phase 1:
-- Sakshi Patel: Proj
+- Sakshi Patel: 
+
+**Project Leader Responsibilities:**
+- Team Coordination: Scheduled meetings, delegated tasks, and ensured deadlines were met.  
+- Progress Tracking: Monitored user story completion and feature implementation, ensuring that customer priorities were reflected in development.  
 
 ## Link to GitLab Pipelines
 https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines/2073229354
@@ -87,18 +91,18 @@ https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines/207322935
 https://www.myhealthmatters.me/
 
 ## Estimated Completion Time/ member
-Sakshi Patel - 8 hours
-Wajeeh Jafry - 4 hours
-Wenzhe Zhou - 6 hours
-Kelly Alvarez - 5 hours
-Rohith Karthikeyan - 6 hours
+- Sakshi Patel - 8 hours
+- Wajeeh Jafry - 4 hours
+- Wenzhe Zhou - 6 hours
+- Kelly Alvarez - 5 hours
+- Rohith Karthikeyan - 6 hours
 
 ## Actual Completion Time/ member
-Sakshi Patel
-Wajeeh Jafry
-Wenzhe Zhou
-Kelly Alvarez
-Rohith Karthikeyan
+- Sakshi Patel - 8 hours
+- Wajeeh Jafry - 7 hours
+- Wenzhe Zhou - 7 hours
+- Kelly Alvarez - 7 hours
+- Rohith Karthikeyan - 8 hours
 
 ## Comments
 
