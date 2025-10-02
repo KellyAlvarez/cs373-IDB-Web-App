@@ -100,7 +100,7 @@ https://www.myhealthmatters.me/
 ## Actual Completion Time/ member
 - Sakshi Patel - 8 hours
 - Wajeeh Jafry - 7 hours
-- Wenzhe Zhou - 7 hours
+- Wenzhe Zhou - 8 hours
 - Kelly Alvarez - 7 hours
 - Rohith Karthikeyan - 8 hours
 
