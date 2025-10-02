@@ -104,6 +104,13 @@ https://www.myhealthmatters.me/
 - Kelly Alvarez - 7 hours
 - Rohith Karthikeyan - 8 hours
 
+## Estimated Customer Story Implementation Time:
+- 1 hour
+
+## Actual Customer Story Implementation Time:
+- 3 hours
+
+
 ## Comments
 
 
