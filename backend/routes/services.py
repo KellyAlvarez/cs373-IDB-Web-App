@@ -18,8 +18,6 @@ services_bp = Blueprint("services", __name__)
 #     return "hello!"
 
 
-
-
 # list all health services with selected attributes
 @services_bp.get("/")
 def list_health_services():
@@ -72,45 +70,35 @@ def sync_health_services():
         imported_count = 0
         updated_count = 0
         for item in data:
-            # make sure any dict values are converted to JSON strings!!
-            # this fixed TypeError: dict can not be used as parameter
-            clean_item = {}
-            for key, val in item.items():
-                if isinstance(val, dict):
-                    clean_item[key] = json.dumps(val)
-                else:
-                    clean_item[key] = val
+            facility_name = item.get("facility_name")
+            street_address = item.get("street_address") 
+            zip_code = item.get("zip_code")
+            hours = item.get("hours")
+            website = item.get("website")
+            phone_number = item.get("phone_number")
 
-
-            if isinstance(clean_item.get("street_address"), dict):  # just in case double nested
-                clean_item["street_address"] = json.dumps(clean_item["street_address"])
-
-
-            # check for existing service
+            # check if this facility already exists
             existing = session.query(HealthService).filter_by(
-                facility_name=clean_item.get("facility_name"),
+                facility_name=facility_name
             ).first()
-            if existing:
-                continue
-
 
             if existing:
-                # update existing record
-                existing.street_address = clean_item.get("street_address") or "No address available"
-                existing.zip_code = clean_item.get("zip_code") or "No ZIP listed"
-                existing.hours = clean_item.get("hours") or "No hours listed"
-                existing.website = clean_item.get("website") or "No website available"
-                existing.phone_number = clean_item.get("phone_number") or "No phone number listed"
+                # update exsisting health service
+                existing.street_address = street_address
+                existing.zip_code = zip_code or "No zip available"
+                existing.hours = hours or "No hours available"
+                existing.website = website or "No website available"
+                existing.phone_number = phone_number or "No phone number available"
                 updated_count += 1
             else:
-                # create new record
+                # create new health service
                 hs = HealthService(
-                    facility_name=clean_item.get("facility_name"),
-                    street_address=clean_item.get("street_address") or "No address available",
-                    zip_code=clean_item.get("zip_code") or "No ZIP listed",
-                    hours=clean_item.get("hours") or "No hours listed",
-                    website=clean_item.get("website") or "No website available",
-                    phone_number=clean_item.get("phone_number") or "No phone number listed",
+                    facility_name=facility_name,
+                    street_address=street_address,
+                    zip_code=zip_code or "No zip available",
+                    hours=hours or "No hours available",
+                    website=website or "No website available",
+                    phone_number=phone_number or "No phone number available",
                 )
                 session.add(hs)
                 imported_count += 1
