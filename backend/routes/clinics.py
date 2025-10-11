@@ -6,14 +6,14 @@ from config import Config
 from db import init_db, get_session, get_engine, remove_session
 from models import Base, Clinic
 
-clinics = Blueprint("clinics", __name__)
+clinics_bp = Blueprint("clinics", __name__)
 
-@clinics.get("/test")
+@clinics_bp.get("/test")
 def clinic():
     return "hello!"
 
 # dummy endpoints
-@clinics.get("/api/v1/clinics")
+@clinics_bp.get("/api/v1/clinics")
 def list_clinics():
     try:
         session = get_session()
@@ -31,7 +31,7 @@ def list_clinics():
         for c in rows
     ])
 
-@clinics.post("/api/v1/clinics")
+@clinics_bp.post("/api/v1/clinics")
 def add_clinic():
     data = request.get_json(force=True)
     try:

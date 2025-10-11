@@ -4,11 +4,11 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from config import Config
 from db import init_db, get_session, get_engine, remove_session
-from models import Base, pharmacy
+from models import Base
 
-pharmacy = Blueprint("pharmacy", __name__)
+pharmacies_bp = Blueprint("pharmacy", __name__)
 
-@pharmacy.get("/test")
+@pharmacies_bp.get("/test")
 def pharmacy():
     return "hello!"
 
