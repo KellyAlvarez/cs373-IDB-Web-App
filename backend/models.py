@@ -24,3 +24,13 @@ class HealthService(Base):
     website: Mapped[str] = mapped_column(String(255))
     phone_number: Mapped[str] = mapped_column(String(50))
 
+class Pharmacy(Base):
+    __tablename__ = "pharmacies"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    pharmacy_name: Mapped[str] = mapped_column(String(200))
+    pharmacy_address: Mapped[str] = mapped_column(String(255))
+    pharmacy_zip: Mapped[str] = mapped_column(String(20))
+    pharmacy_phone_number: Mapped[str] = mapped_column(String(50))
+    pharmacy_county: Mapped[str] = mapped_column(String(100))
+    pharmacy_delivers: Mapped[str] = mapped_column(String(10))  
+    pharmacy_medicaid: Mapped[str] = mapped_column(String(10))
