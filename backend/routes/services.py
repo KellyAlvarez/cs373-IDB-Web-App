@@ -4,12 +4,12 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from config import Config
 from db import init_db, get_session, get_engine, remove_session
-from models import Base, services
+from models import Base
 
 services = Blueprint("services", __name__)
 
 @services.get("/test")
-def services():
+def test():
     return "hello!"
 
 # # dummy endpoints

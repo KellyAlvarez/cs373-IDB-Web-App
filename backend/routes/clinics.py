@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
@@ -8,12 +8,14 @@ from models import Base, Clinic
 
 clinics = Blueprint("clinics", __name__)
 
+app = current_app
+
 @clinics.get("/test")
 def clinic():
     return "hello!"
 
 # dummy endpoints
-@clinics.get("/api/v1/clinics")
+@clinics.get("/list_clinics")
 def list_clinics():
     try:
         session = get_session()
@@ -31,7 +33,7 @@ def list_clinics():
         for c in rows
     ])
 
-@clinics.post("/api/v1/clinics")
+@clinics.post("/create_clinic")
 def add_clinic():
     data = request.get_json(force=True)
     try:
