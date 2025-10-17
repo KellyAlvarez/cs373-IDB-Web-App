@@ -26,18 +26,15 @@ export default function ServicesPage() {
     const columns = [
         { render: (it) => <>Facility Name: {it.facility_name}</> },
         { render: (it) => {
-            let addr = "No address available";
-            if (it.street_address && it.street_address.human_address) {
-                try {
-                    const parsed = JSON.parse(it.street_address.human_address);
-                    const { address, city, state, zip } = parsed;
-                    addr = [address, city, state, zip].filter(Boolean).join(", ");
-                } catch (err) {
-                    console.warn("Error parsing address:", err);
-                    addr = it.street_address.human_address;
-                }
+            let address = "N/A";
+            try {
+                const parsed = JSON.parse(it.street_address); // parse street_address json
+                const human = JSON.parse(parsed.human_address); // parse human_address json
+                address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
+            } catch (err) {
+                console.warn("Error parsing address:", err);
             }
-            return <>Street Address: {addr}</>;
+            return <>Address: {address}</>;
           },
         },
         { render: (it) => <>Zip Code: {it.zip_code}</> },
@@ -62,7 +59,7 @@ export default function ServicesPage() {
         async function fetchServices() {
             try {
                 const response = await axios.get("http://localhost:8080/services/");
-                setServices(response.data);
+                setServices(response.data.health_services || []);
             } catch (err) {
                 setError(err.response?.data?.error || err.message);
             } finally {
