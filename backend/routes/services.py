@@ -112,4 +112,3 @@ def sync_health_services():
         session.rollback()
         return jsonify({"error": str(e)}), 500
 
-
