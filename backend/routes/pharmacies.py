@@ -15,12 +15,43 @@ pharmacies_bp = Blueprint("pharmacy", __name__)
 # def pharmacy():
 #     return "hello!"
 
-# list all pharmacies with selected attributes
+# # list all pharmacies with selected attributes
+# @pharmacies_bp.get("/")
+# def list_pharmacies():
+#     session = get_session()
+#     try:
+#         rows = session.query(Pharmacy).all()
+#         data = [
+#             {
+#                 "id": p.id,
+#                 "pharmacy_name": p.pharmacy_name,
+#                 "pharmacy_address": p.pharmacy_address,
+#                 "pharmacy_zip": p.pharmacy_zip,
+#                 "pharmacy_phone_number": p.pharmacy_phone_number,
+#                 "pharmacy_county": p.pharmacy_county,
+#                 "pharmacy_delivers": p.pharmacy_delivers,
+#                 "pharmacy_medicaid": p.pharmacy_medicaid,
+#             }
+#             for p in rows
+#         ]
+#         return jsonify(data)
+#     except SQLAlchemyError as e:
+#         return jsonify({"error": str(e)}), 500
+
+# list all pharmacies with selected attributes with Pagination
 @pharmacies_bp.get("/")
 def list_pharmacies():
     session = get_session()
     try:
-        rows = session.query(Pharmacy).all()
+        # read query params (defaults: page=1, page_size=20)
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
+
+        # query with pagination
+        query = session.query(Pharmacy)
+        total = query.count()
+        rows = query.offset((page - 1) * page_size).limit(page_size).all()
+
         data = [
             {
                 "id": p.id,
@@ -34,9 +65,38 @@ def list_pharmacies():
             }
             for p in rows
         ]
-        return jsonify(data)
+
+        return jsonify({
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "pharmacies": data
+        })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
+    
+# get pharmacy by id
+@pharmacies_bp.get("/<int:pharmacy_id>")
+def get_pharmacy_by_id(pharmacy_id):
+    try:
+        session = get_session()
+        pharmacy = session.query(Pharmacy).filter_by(id=pharmacy_id).first()
+    except SQLAlchemyError as exc:
+        return jsonify({"error": f"database error: {str(exc)}"}), 503
+    
+    if pharmacy is None:
+        return jsonify({"error": "Pharmacy not found"}), 404
+    
+    return jsonify({
+        "id": pharmacy.id,
+        "pharmacy_name": pharmacy.pharmacy_name,
+        "pharmacy_address": pharmacy.pharmacy_address,
+        "pharmacy_zip": pharmacy.pharmacy_zip,
+        "pharmacy_phone_number": pharmacy.pharmacy_phone_number,
+        "pharmacy_county": pharmacy.pharmacy_county,
+        "pharmacy_delivers": pharmacy.pharmacy_delivers,
+        "pharmacy_medicaid": pharmacy.pharmacy_medicaid,
+    }), 200
 
 # scrape data from API
 @pharmacies_bp.route("/sync", methods=["GET", "POST"])
@@ -62,6 +122,12 @@ def sync_pharmacies():
 
     session = get_session()
    
+    # # Build a set of unique keys present in the JSON (use name as your key for now)
+    # json_keys = set()
+    # for item in data[:200]:
+    #     key = item.get("Pharmacy_name")
+    #     if key:
+    #         json_keys.add(key)
 
     try:
         imported_count = 0
@@ -103,6 +169,9 @@ def sync_pharmacies():
                 )
                 session.add(p)
                 imported_count += 1
+
+        # # Delete any DB rows not present in JSON (by the same unique key)
+        # session.query(Pharmacy).filter(~Pharmacy.pharmacy_name.in_(json_keys)).delete(synchronize_session=False)
 
         session.commit()
         return jsonify({"message": f"Imported {imported_count} new pharmacies, updated {updated_count} existing pharmacies. yayy!"}), 201
