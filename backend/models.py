@@ -21,6 +21,7 @@ class HealthService(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     facility_name: Mapped[str] = mapped_column(String(200))
     street_address: Mapped[dict] = mapped_column(JSON)
+    # street_address: Mapped[str] = mapped_column(String(255))
     zip_code: Mapped[str] = mapped_column(String(20))
     hours: Mapped[str] = mapped_column(String(450))
     website: Mapped[str] = mapped_column(String(255))

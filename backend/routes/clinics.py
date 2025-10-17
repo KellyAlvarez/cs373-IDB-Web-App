@@ -10,7 +10,7 @@ clinics_bp = Blueprint("clinics", __name__)
 
 app = current_app
 
-@clinics_bp.get("/clinics")
+@clinics_bp.get("/")
 def list_clinics():
     try:
         session = get_session()
@@ -18,15 +18,37 @@ def list_clinics():
         return jsonify({"error": "database unavailable"}), 503
 
     try:
-        rows = session.query(Clinic).all()
+        # read query params (defaults: page=1, page_size=20)
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
+
+        # query with pagination
+        query = session.query(Clinic)
+        total = query.count()
+        rows = query.offset((page - 1) * page_size).limit(page_size).all()
+
+        data = [
+            {
+                "clinic_id": c.id,
+                "clinic_name": c.name,
+                "clinic_city": c.city,
+                "clinic_state": c.state,
+                "clinic_zip": c.zip,
+                "clinic_license_type": c.license_type,
+            }
+            for c in rows
+        ]
+
+        return jsonify({
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "clinics": data
+        })
     except SQLAlchemyError as exc:
         app.logger.error("Error querying clinics: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
 
-    return jsonify([
-        {"id": c.id, "name": c.name, "city": c.city, "state": c.state}
-        for c in rows
-    ])
 
 @clinics_bp.get("/clinics/<int:clinic_id>")
 def get_clinic_with_id(clinic_id):

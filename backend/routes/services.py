@@ -23,7 +23,14 @@ services_bp = Blueprint("services", __name__)
 def list_health_services():
     session = get_session()
     try:
-        rows = session.query(HealthService).all()
+        # read query params (defaults: page=1, page_size=20)
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
+
+        # query with pagination
+        query = session.query(HealthService)
+        total = query.count()
+        rows = query.offset((page - 1) * page_size).limit(page_size).all()
         data = [
             {
                 "id": hs.id,
@@ -36,11 +43,15 @@ def list_health_services():
             }
             for hs in rows
         ]
-        return jsonify(data)
+        return jsonify({
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "health_services": data
+        })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
-    finally:
-        remove_session()
+
 
 # get one health service instance by id
 @services_bp.get("/<int:id>")
@@ -94,35 +105,45 @@ def sync_health_services():
         imported_count = 0
         updated_count = 0
         for item in data:
-            facility_name = item.get("facility_name")
-            street_address = item.get("street_address") 
-            zip_code = item.get("zip_code")
-            hours = item.get("hours")
-            website = item.get("website")
-            phone_number = item.get("phone_number")
+            # make sure any dict values are converted to JSON strings!!
+            # this fixed TypeError: dict can not be used as parameter
+            clean_item = {}
+            for key, val in item.items():
+                if isinstance(val, dict):
+                    clean_item[key] = json.dumps(val)
+                else:
+                    clean_item[key] = val
 
-            # check if this facility already exists
+
+            if isinstance(clean_item.get("street_address"), dict):  # just in case double nested
+                clean_item["street_address"] = json.dumps(clean_item["street_address"])
+
+
+            # check for existing service
             existing = session.query(HealthService).filter_by(
-                facility_name=facility_name
+                facility_name=clean_item.get("facility_name"),
             ).first()
+            if existing:
+                continue
+
 
             if existing:
-                # update exsisting health service
-                existing.street_address = street_address
-                existing.zip_code = zip_code or "No zip available"
-                existing.hours = hours or "No hours available"
-                existing.website = website or "No website available"
-                existing.phone_number = phone_number or "No phone number available"
+                # update existing record
+                existing.street_address = clean_item.get("street_address") or "No address available"
+                existing.zip_code = clean_item.get("zip_code") or "No ZIP listed"
+                existing.hours = clean_item.get("hours") or "No hours listed"
+                existing.website = clean_item.get("website") or "No website available"
+                existing.phone_number = clean_item.get("phone_number") or "No phone number listed"
                 updated_count += 1
             else:
-                # create new health service
+                # create new record
                 hs = HealthService(
-                    facility_name=facility_name,
-                    street_address=street_address,
-                    zip_code=zip_code or "No zip available",
-                    hours=hours or "No hours available",
-                    website=website or "No website available",
-                    phone_number=phone_number or "No phone number available",
+                    facility_name=clean_item.get("facility_name"),
+                    street_address=clean_item.get("street_address") or "No address available",
+                    zip_code=clean_item.get("zip_code") or "No ZIP listed",
+                    hours=clean_item.get("hours") or "No hours listed",
+                    website=clean_item.get("website") or "No website available",
+                    phone_number=clean_item.get("phone_number") or "No phone number listed",
                 )
                 session.add(hs)
                 imported_count += 1
@@ -135,4 +156,5 @@ def sync_health_services():
     except SQLAlchemyError as e:
         session.rollback()
         return jsonify({"error": str(e)}), 500
+
 
