@@ -6,16 +6,11 @@ from config import Config
 from db import init_db, get_session, get_engine, remove_session
 from models import Base, Clinic
 
-clinics = Blueprint("clinics", __name__)
+clinics_bp = Blueprint("clinics", __name__)
 
 app = current_app
 
-@clinics.get("/test")
-def clinic():
-    return "hello!"
-
-# dummy endpoints
-@clinics.get("/list_clinics")
+@clinics_bp.get("/clinics")
 def list_clinics():
     try:
         session = get_session()
@@ -23,7 +18,7 @@ def list_clinics():
         return jsonify({"error": "database unavailable"}), 503
 
     try:
-        rows = session.query(Clinic).order_by(Clinic.id.desc()).all()
+        rows = session.query(Clinic).all()
     except SQLAlchemyError as exc:
         app.logger.error("Error querying clinics: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
@@ -33,26 +28,26 @@ def list_clinics():
         for c in rows
     ])
 
-@clinics.post("/create_clinic")
-def add_clinic():
-    data = request.get_json(force=True)
+@clinics_bp.get("/clinics/<int:clinic_id>")
+def get_clinic_with_id(clinic_id):
     try:
         session = get_session()
     except RuntimeError:
         return jsonify({"error": "database unavailable"}), 503
 
-    clinic = Clinic(
-        name=data["name"],
-        city=data.get("city"),
-        state=data.get("state"),
-    )
-
     try:
-        session.add(clinic)
-        session.commit()
+        clinic = session.query(Clinic).filter(Clinic.id == clinic_id).first()
     except SQLAlchemyError as exc:
-        session.rollback()
-        app.logger.error("Error saving clinic: %s", exc)
+        app.logger.error("Error querying clinics: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
+    
+    if clinic is None:
+        app.logger.error("Clinic not found") 
+        return jsonify({"error": "clinic not found"}), 404
+    else:
+        return jsonify(
+        {"id": clinic.id, "name": clinic.name, "city": clinic.city, "state": clinic.state}
+        )
 
-    return {"id": clinic.id}, 201
+
+
