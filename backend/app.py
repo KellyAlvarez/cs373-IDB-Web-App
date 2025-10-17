@@ -48,7 +48,8 @@ def create_app():
         app.logger.warning("Database not reachable yet: %s", init_error)
 
     # CORS
-    CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
+    CORS(app, origins=[app.config["CORS_ORIGINS"]])
+
     temp(app)
 
     # @app.before_request

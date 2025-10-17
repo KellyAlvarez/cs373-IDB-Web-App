@@ -39,8 +39,32 @@ def list_health_services():
         return jsonify(data)
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
+    finally:
+        remove_session()
 
+# get one health service instance by id
+@services_bp.get("/<int:id>")
+def get_service_by_id(id):
+    session = get_session()
+    try:
+        service = session.get(HealthService, id)
+        if not service:
+            return jsonify({"error": "Service not found"}), 404
 
+        data = {
+            "id": service.id,
+            "facility_name": service.facility_name,
+            "street_address": service.street_address,
+            "zip_code": service.zip_code,
+            "hours": service.hours,
+            "website": service.website,
+            "phone_number": service.phone_number,
+        }
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        remove_session()
 
 
 # scrape data from API
