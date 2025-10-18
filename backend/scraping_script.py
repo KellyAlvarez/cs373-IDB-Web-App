@@ -45,7 +45,7 @@ def insert_data(cursor, data):
 
 
 # --- MAIN EXECUTION ---
-def main():
+def scrap_clinic_data():
     try:
         data = fetch_data()
         if not data:
@@ -77,4 +77,4 @@ def main():
             cnx.close()
 
 if __name__ == "__main__":
-    main()
+    scrap_clinic_data()

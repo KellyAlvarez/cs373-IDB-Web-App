@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
@@ -8,8 +8,10 @@ import requests
 from models import Pharmacy
 import json
 import os
+from closest_functions import find_closest_clinics, find_closest_services
 
 pharmacies_bp = Blueprint("pharmacy", __name__)
+app = current_app
 
 # @pharmacies_bp.get("/test")
 # def pharmacy():
@@ -97,6 +99,53 @@ def get_pharmacy_by_id(pharmacy_id):
         "pharmacy_delivers": pharmacy.pharmacy_delivers,
         "pharmacy_medicaid": pharmacy.pharmacy_medicaid,
     }), 200
+
+
+# get pharmacy by id
+@pharmacies_bp.get("/<int:pharmacy_id>/closest_clinics")
+def get_closest_clinics(pharmacy_id):
+    try:
+        session = get_session()
+        pharmacy = session.query(Pharmacy).filter_by(id=pharmacy_id).first()
+    except SQLAlchemyError as exc:
+        return jsonify({"error": f"database error: {str(exc)}"}), 503
+    
+    if pharmacy is None:
+        return jsonify({"error": "Pharmacy not found"}), 404
+    
+    try:
+        data = find_closest_clinics(app, session, pharmacy.pharmacy_zip) 
+    except SQLAlchemyError as exc:
+        app.logger.error("Error querying pharmacies: %s", exc)
+        return jsonify({"error": "database unavailable"}), 503
+    
+    return data 
+
+
+# get pharmacy by id
+@pharmacies_bp.get("/<int:pharmacy_id>/closest_services")
+def get_closest_services(pharmacy_id):
+    try:
+        session = get_session()
+        pharmacy = session.query(Pharmacy).filter_by(id=pharmacy_id).first()
+    except SQLAlchemyError as exc:
+        return jsonify({"error": f"database error: {str(exc)}"}), 503
+    
+    if pharmacy is None:
+        return jsonify({"error": "Pharmacy not found"}), 404
+    
+    try:
+        data = find_closest_services(app, session, pharmacy.pharmacy_zip) 
+    except SQLAlchemyError as exc:
+        app.logger.error("Error querying pharmacies: %s", exc)
+        return jsonify({"error": "database unavailable"}), 503
+    
+    return data 
+    
+
+
+
+
 
 # scrape data from API
 @pharmacies_bp.route("/sync", methods=["GET", "POST"])

@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
@@ -7,10 +7,13 @@ from config import Config
 from db import init_db, get_session, get_engine, remove_session
 import requests
 from models import HealthService
+from closest_functions import find_closest_clinics, find_closest_pharmacy
 import json
 
 
 services_bp = Blueprint("services", __name__)
+
+app = current_app
 
 
 # @services.get("/test")
@@ -76,6 +79,44 @@ def get_service_by_id(id):
         return jsonify({"error": str(e)}), 500
     finally:
         remove_session()
+
+
+@services_bp.get("/<int:id>/closest_clinics")
+def get_closest_clinics(id):
+    session = get_session()
+    try:
+        service = session.get(HealthService, id)
+        if not service:
+            return jsonify({"error": "Service not found"}), 404
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    
+    try:
+        data = find_closest_clinics(app, session, service.zip_code) 
+    except SQLAlchemyError as exc:
+        app.logger.error("Error querying services: %s", exc)
+        return jsonify({"error": "database unavailable"}), 503
+    
+    return data 
+
+
+@services_bp.get("/<int:id>/closest_pharmacies")
+def get_closest_pharmacies(id):
+    session = get_session()
+    try:
+        service = session.get(HealthService, id)
+        if not service:
+            return jsonify({"error": "Service not found"}), 404
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    
+    try:
+        data = find_closest_pharmacy(app, session, service.zip_code) 
+    except SQLAlchemyError as exc:
+        app.logger.error("Error querying services: %s", exc)
+        return jsonify({"error": "database unavailable"}), 503
+    
+    return data 
 
 
 # scrape data from API
