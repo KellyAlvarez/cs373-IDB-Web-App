@@ -2,17 +2,48 @@ import ModelGrid from "./ModelGrid.jsx";
 import clinics from "./clinics.sample.json";
 import "./ModelPages.css";
 import NavigationBar from "./NavigationBar.jsx"
+import { useEffect, useState } from "react";
+import axios from "axios";
+import PaginationComponent from "./PaginationComponent.jsx";
 
 export default function ClinicsPage() {
     const clinicLink = "/clinic"
-    
+
+    const [clinics, setClinics] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [num_pages, setNumpages] = useState(1);
+    const [page, setPage] = useState(1);
+
+    // name: Mapped[str] = mapped_column(String(200), nullable=False)
+    // city: Mapped[str] = mapped_column(String(80))
+    // state: Mapped[str] = mapped_column(String(2))
+    // zip: Mapped[str] = mapped_column(String(10))
+    // license_type: Mapped[str] = mapped_column(String(10))
+
     const columns = [
-        { render: (it) => <>Address: {it.address}</> },
-        { render: (it) => <>Accepts Uninsured: {it.accepts_uninsured ? "Yes" : "No"}</> },
-        { render: (it) => <>Accepts Medicaid: {it.accepts_medicaid ? "Yes" : "No"}</> },
-        { render: (it) => <>Hours: {it.hours}</> },
-        { render: (it) => <>Services Offered: {it.services_count}</> }
+        { render: (it) => <>Clinic Name: {it.name}</> },
+        { render: (it) => <>City: {it.clinic_city}</> },
+        { render: (it) => <>State: {it.clinic_state}</> },
+        { render: (it) => <>Zip Code: {it.clinic_zip}</> },
+        { render: (it) => <>License Type: {it.clinic_license_type}</> }
     ];
+
+    useEffect(() => {
+        async function fetchClinics() {
+            try {
+                const response = await axios.get(`http://localhost:8080/clinics?page=${page}`);
+                setClinics(response.data.clinics || []);
+                setNumpages(response.data.num_pages)
+                console.log(response)
+            } catch (err) {
+                setError(err.response?.data?.error || err.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchClinics();
+    }, [page]);
 
     return (
         <>
@@ -32,6 +63,12 @@ export default function ClinicsPage() {
                 columns={columns}
                 instanceBasePath={clinicLink}
                 note=""
+            />
+
+            <PaginationComponent
+                currentPage={page}
+                totalPages={num_pages}
+                onPageChange={setPage}
             />
 
         </>

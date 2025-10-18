@@ -3,6 +3,7 @@ import ModelGrid from "./ModelGrid.jsx";
 import NavigationBar from "./NavigationBar.jsx"
 import { useEffect, useState } from "react";
 import axios from "axios";
+import PaginationComponent from "./PaginationComponent.jsx";
 
 
 export default function ServicesPage() {
@@ -10,6 +11,8 @@ export default function ServicesPage() {
     const [services, setServices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [num_pages, setNumpages] = useState(1);
+    const [page, setPage] = useState(1);
 
     const serviceLink = "/service"
 
@@ -24,7 +27,7 @@ export default function ServicesPage() {
     */}
 
     const columns = [
-        { render: (it) => <>Facility Name: {it.facility_name}</> },
+        { render: (it) => <>Facility Name: {it.name}</> },
         { render: (it) => {
             let address = "N/A";
             try {
@@ -58,8 +61,10 @@ export default function ServicesPage() {
     useEffect(() => {
         async function fetchServices() {
             try {
-                const response = await axios.get("http://localhost:8080/services/");
+                const response = await axios.get(`http://localhost:8080/services?page=${page}`);
                 setServices(response.data.health_services || []);
+                setNumpages(response.data.num_pages)
+                console.log(response)
             } catch (err) {
                 setError(err.response?.data?.error || err.message);
             } finally {
@@ -67,7 +72,7 @@ export default function ServicesPage() {
             }
         }
         fetchServices();
-    }, []);
+    }, [page]);
 
     return (
         <>
@@ -93,6 +98,14 @@ export default function ServicesPage() {
                     note=""
                 />
             )}
+
+                <PaginationComponent
+                    currentPage={page}
+                    totalPages={num_pages}
+                    onPageChange={setPage}
+                />
+
+
         </>
     );
 }

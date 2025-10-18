@@ -29,8 +29,8 @@ def list_clinics():
 
         data = [
             {
-                "clinic_id": c.id,
-                "clinic_name": c.name,
+                "id": c.id,
+                "name": c.name,
                 "clinic_city": c.city,
                 "clinic_state": c.state,
                 "clinic_zip": c.zip,

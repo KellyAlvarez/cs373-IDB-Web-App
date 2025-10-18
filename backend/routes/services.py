@@ -30,11 +30,16 @@ def list_health_services():
         # query with pagination
         query = session.query(HealthService)
         total = query.count()
+        num_pages = 0 
+        if total%page_size == 0:
+            num_pages = total // page_size
+        else:
+            num_pages = total // page_size + 1
         rows = query.offset((page - 1) * page_size).limit(page_size).all()
         data = [
             {
                 "id": hs.id,
-                "facility_name": hs.facility_name,
+                "name": hs.facility_name,
                 "street_address": hs.street_address,
                 "zip_code": hs.zip_code,
                 "hours": hs.hours,
@@ -47,7 +52,8 @@ def list_health_services():
             "page": page,
             "page_size": page_size,
             "total": total,
-            "health_services": data
+            "health_services": data,
+            "num_pages": num_pages
         })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500

@@ -13,34 +13,43 @@ export function HealthServiceInstance1() {
   const [error, setError] = useState(null);
 
   // fetch backend data
- useEffect(() => {
-  const fetchService = async () => {
-    try {
-      const res = await fetch(`http://localhost:8080/services/${id}`);
-      if (!res.ok) throw new Error("Failed to fetch service");
-      const data = await res.json();
+  useEffect(() => {
+    const fetchService = async () => {
+      try {
+        const res = await fetch(`http://localhost:8080/services/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch service");
+        const data = await res.json();
 
-      // parse street_address json
-      if (data.street_address) {
-        try {
+        // parse street_address json
+        if (data.street_address) {
+          try {
             const parsed = JSON.parse(data.street_address); // parse street_address json
             const human = JSON.parse(parsed.human_address); // parse human_address json
             data.street_address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
-        } catch (err) {
+          } catch (err) {
             console.warn("Error parsing street_address:", err);
+          }
         }
-      }
+        // parse website json
+        if (data.website) {
+          try {
+            const parsed = JSON.parse(data.website);
+            data.website = parsed.url || data.website;
+          } catch (err) {
+            console.warn("Error parsing website:", err);
+          }
+        }
 
-      setService(data);
-    } catch (err) {
-      console.error("Error fetching service:", err);
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-  fetchService();
-}, [id]);
+        setService(data);
+      } catch (err) {
+        console.error("Error fetching service:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchService();
+  }, [id]);
 
 
   // navigation helpers
@@ -97,7 +106,8 @@ export function HealthServiceInstance1() {
                   {service.website && (
                     <>
                       <h5>Website</h5>
-                      <p className="text-muted">{service.website}</p>
+                      <p className="text-muted">{service.website && service.website !== "No website available" ?
+                        (<a href={service.website} target="_blank" rel="noopener noreferrer">{service.website}</a>) : ("N/A")}</p>
                     </>
                   )}
 
@@ -113,15 +123,15 @@ export function HealthServiceInstance1() {
 
             <Col lg={4}>
 
-            {/* Connected Clinics */}  
+              {/* Connected Clinics */}
 
-            {/* Connected Pharmacies */}
-            
+              {/* Connected Pharmacies */}
+
             </Col>
           </Row>
 
           {/* Map */}
-   
+
         </Container>
       </div>
     </>
@@ -129,3 +139,4 @@ export function HealthServiceInstance1() {
 }
 
 export default HealthServiceInstance1;
+

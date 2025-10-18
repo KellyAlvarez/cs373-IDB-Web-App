@@ -50,12 +50,17 @@ def list_pharmacies():
         # query with pagination
         query = session.query(Pharmacy)
         total = query.count()
+        num_pages = 0 
+        if total%page_size == 0:
+            num_pages = total // page_size
+        else:
+            num_pages = total // page_size + 1
         rows = query.offset((page - 1) * page_size).limit(page_size).all()
 
         data = [
             {
                 "id": p.id,
-                "pharmacy_name": p.pharmacy_name,
+                "name": p.pharmacy_name,
                 "pharmacy_address": p.pharmacy_address,
                 "pharmacy_zip": p.pharmacy_zip,
                 "pharmacy_phone_number": p.pharmacy_phone_number,
@@ -70,7 +75,8 @@ def list_pharmacies():
             "page": page,
             "page_size": page_size,
             "total": total,
-            "pharmacies": data
+            "pharmacies": data,
+            "num_pages": num_pages
         })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
