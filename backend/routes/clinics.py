@@ -50,7 +50,7 @@ def list_clinics():
         return jsonify({"error": "database unavailable"}), 503
 
 
-@clinics_bp.get("/clinics/<int:clinic_id>")
+@clinics_bp.get("/<int:clinic_id>")
 def get_clinic_with_id(clinic_id):
     try:
         session = get_session()
@@ -67,9 +67,14 @@ def get_clinic_with_id(clinic_id):
         app.logger.error("Clinic not found") 
         return jsonify({"error": "clinic not found"}), 404
     else:
-        return jsonify(
-        {"id": clinic.id, "name": clinic.name, "city": clinic.city, "state": clinic.state}
-        )
+        return jsonify({
+                "id": clinic.id,
+                "name": clinic.name,
+                "clinic_city": clinic.city,
+                "clinic_state": clinic.state,
+                "clinic_zip": clinic.zip,
+                "clinic_license_type": clinic.license_type,
+            })
 
 
 

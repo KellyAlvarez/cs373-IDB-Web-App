@@ -16,7 +16,7 @@ export function HealthServiceInstance1() {
   useEffect(() => {
     const fetchService = async () => {
       try {
-        const res = await fetch(`http://localhost:8080/services/${id}`);
+        const res = await fetch(`http://localhost:8080/api/services/${id}`);
         if (!res.ok) throw new Error("Failed to fetch service");
         const data = await res.json();
 

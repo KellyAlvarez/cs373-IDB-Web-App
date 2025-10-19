@@ -1,9 +1,10 @@
-import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel, Spinner } from 'react-bootstrap';
 import './ClinicInstance1.css';
 import clinicjson from "../clinics.sample.json";
 import NavigationBar from '../NavigationBar';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from "react-router-dom";
+import { useState, useEffect} from 'react';
 
 
 export function ClinicInstance1() {
@@ -21,15 +22,36 @@ export function ClinicInstance1() {
 
     // clinic json info
     const { id } = useParams()
-    const clinicData = clinicjson[id];
-    if (!clinicData) { // handle invalid id
-        return <div>Clinic not found</div>;
-    }
 
-    // temp clinic info
-    const clinic = {
-        ...clinicData,
-    };
+    const [clinic, setClinic] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+
+    // render states
+
+
+    useEffect(() => {
+            const fetchClinic = async () => {
+            try {
+                const res = await fetch(`http://localhost:8080/api/clinics/${id}`);
+                if (!res.ok) throw new Error("Failed to fetch clinic");
+                const data = await res.json();
+                setClinic(data);
+            } catch (err) {
+                console.error("Error fetching pharmacy:", err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+            };
+            fetchClinic();
+    }, [id]);
+
+    if (loading) return <div className="text-center mt-5"><Spinner animation="border" /></div>;
+    if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
+    if (!clinic) return <div className="text-center mt-5">Pharmacy not found</div>;
+    
 
 
     return (
@@ -41,7 +63,7 @@ export function ClinicInstance1() {
                         {/* Main Information */}
                         <Col lg={8}>
                             <Card className="mb-4">
-                                <Carousel interval={4000} pause="hover">
+                                {/* <Carousel interval={4000} pause="hover">
                                     {clinic.images.map((imgUrl, index) => (
                                         <Carousel.Item key={index}>
                                             <img
@@ -51,35 +73,27 @@ export function ClinicInstance1() {
                                             />
                                         </Carousel.Item>
                                     ))}
-                                </Carousel>
+                                </Carousel> */}
                                 <Card.Body>
                                     <Card.Title as="h2" className="clinic-title">{clinic.name}</Card.Title>
 
-                                    <h5>Location</h5>
-                                    <p className="text-muted">{clinic.address}</p>
+                                    <h5>City</h5>
+                                    <p className="text-muted">{clinic.clinic_city}</p>
 
-                                    <h5>Hours</h5>
-                                    <p className="text-muted">{clinic.hours}</p>
+                                    <h5>State</h5>
+                                    <p className="text-muted">{clinic.clinic_state}</p>
 
-                                    <h5>Faculty</h5>
-                                    <p className="text-muted">{clinic.faculty.join(', ')}</p>
+                                    <h5>Zip</h5>
+                                    <p className="text-muted">{clinic.clinic_zip}</p>
 
-                                    <h5>Insurance Accepted</h5>
-                                    <p className="text-muted">{clinic.insurancesAccepted.join(', ')}</p>
+                                    <h5>License Type</h5>
+                                    <p className="text-muted">{clinic.clinic_license_type}</p>
 
-                                    <h5>Appointments</h5>
-                                    <p className="text-muted">{clinic.appointments}</p>
-
-                                    <h5>Contact</h5>
-                                    <p className="text-muted">{clinic.contactInfo}</p>
-
-                                    <h5>Specialties</h5>
-                                    <p className="text-muted">{clinic.specialties.join(', ')}</p>
                                 </Card.Body>
                             </Card>
 
                             {/* Faculty Image */}
-                            <Card className="mb-4">
+                            {/* <Card className="mb-4">
                                 <Card.Header>
                                     <h5 className="mb-0">Medical Staff</h5>
                                 </Card.Header>
@@ -98,10 +112,10 @@ export function ClinicInstance1() {
                                         </Col>
                                     </Row>
                                 </Card.Body>
-                            </Card>
+                            </Card> */}
 
                             {/* Map */}
-                            <Card>
+                            {/* <Card>
                                 <Card.Header>
                                     <h5 className="mb-0">Location Map</h5>
                                 </Card.Header>
@@ -119,12 +133,11 @@ export function ClinicInstance1() {
                                         />
                                     </div>
                                 </Card.Body>
-                            </Card>
+                            </Card> */}
                         </Col>
 
                         {/* Connected Services & Pharmacies */}
-                        <Col lg={4}>
-                            {/* Connected Health Services */}
+                        {/* <Col lg={4}>
                             <Card className="mb-4">
                                 <Card.Header className="services-header">
                                     <h5 className="mb-0">Related Health Services</h5>
@@ -142,7 +155,6 @@ export function ClinicInstance1() {
                                 </Button>
                             </Card>
 
-                            {/* Connected Pharmacies */}
                             <Card className="mb-4">
                                 <Card.Header className="pharmacy-header">
                                     <h5 className="mb-0">Partner Pharmacies</h5>
@@ -159,11 +171,11 @@ export function ClinicInstance1() {
                                     Learn More
                                 </Button>
                             </Card>
-                        </Col>
-                    </Row>
+                        // </Col> */}
+                    </Row> 
 
                     {/* Additional Information Table */}
-                    <Row className="mt-5">
+                    {/* <Row className="mt-5">
                         <Col>
                             <Card>
                                 <Card.Header>
@@ -205,7 +217,7 @@ export function ClinicInstance1() {
                                 </Card.Body>
                             </Card>
                         </Col>
-                    </Row>
+                    </Row> */}
                 </Container>
             </div>
         </>
