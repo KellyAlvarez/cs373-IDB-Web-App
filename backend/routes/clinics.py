@@ -6,7 +6,7 @@ from config import Config
 from db import init_db, get_session, get_engine, remove_session
 from models import Base, Clinic, Pharmacy, HealthService
 from scraping_script import scrap_clinic_data
-from closest_functions import find_closest_services, find_closest_pharmacy
+from closest_functions import find_closest_entities
 
 clinics_bp = Blueprint("clinics", __name__)
 
@@ -80,26 +80,17 @@ def get_top_pharmacies(clinic_id):
     except RuntimeError:
         return jsonify({"error": "database unavailable"}), 503
 
-    # Fetch the clinic
-    try:
-        clinic = session.query(Clinic).filter(Clinic.id == clinic_id).first()
-    except SQLAlchemyError as exc:
-        app.logger.error("Error querying clinics: %s", exc)
-        return jsonify({"error": "database unavailable"}), 503
-    
+    clinic = session.query(Clinic).filter(Clinic.id == clinic_id).first()
     if clinic is None:
-        app.logger.error("Clinic not found") 
         return jsonify({"error": "clinic not found"}), 404
 
-    # Query pharmacies by zip (and limit top 3)
     try:
-        data = find_closest_pharmacy(app, session, clinic.zip)
+        closest_ids = find_closest_entities(app, clinic, session, Pharmacy, "address", "closest_pharmacies", "pharmacy_address")
     except SQLAlchemyError as exc:
         app.logger.error("Error querying pharmacies: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
-    
-    return data 
 
+    return jsonify({"clinic_id": clinic.id, "closest_pharmacies": closest_ids})
 
 
 
@@ -110,25 +101,18 @@ def get_top_services(clinic_id):
     except RuntimeError:
         return jsonify({"error": "database unavailable"}), 503
 
-    # Fetch the clinic
-    try:
-        clinic = session.query(Clinic).filter(Clinic.id == clinic_id).first()
-    except SQLAlchemyError as exc:
-        app.logger.error("Error querying clinics: %s", exc)
-        return jsonify({"error": "database unavailable"}), 503
-    
+    clinic = session.query(Clinic).filter(Clinic.id == clinic_id).first()
     if clinic is None:
-        app.logger.error("Clinic not found") 
         return jsonify({"error": "clinic not found"}), 404
 
-    # Query pharmacies by zip (and limit top 3)
     try:
-        data = find_closest_services(app, session, clinic.zip)
+        closest_ids = find_closest_entities(app, clinic, session, HealthService, "address", "closest_services", "street_address")
     except SQLAlchemyError as exc:
         app.logger.error("Error querying services: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
+
+    return jsonify({"clinic_id": clinic.id, "closest_services": closest_ids})
     
-    return data
 
 
 
