@@ -225,6 +225,40 @@ export default function About() {
     fetchAllStats();
   }, []); 
 
+
+  // user story 7: view dynamically updated health resource statistics on the About page.
+  const [instanceStats, setInstanceStats] = useState({ clinics: 0, services: 0, pharmacies: 0 });
+  const [instanceStatsError, setInstanceStatsError] = useState("");
+
+  useEffect(() => {
+    async function fetchInstanceStats() {
+      setInstanceStatsError("");
+
+      try {
+        const clinicsResp = await axios.get(`http://localhost:8080/clinics`);
+        const servicesResp = await axios.get(`http://localhost:8080/services`);
+        const pharmaciesResp = await axios.get(`http://localhost:8080/pharmacies`);
+
+        const clinicsCount = clinicsResp.data.total;
+        const servicesCount = servicesResp.data.total;
+        const pharmaciesCount = pharmaciesResp.data.total;
+
+        setInstanceStats({
+          clinics: clinicsCount,
+          services: servicesCount,
+          pharmacies: pharmaciesCount,
+        });
+
+      } catch (err) {
+        console.error("Failed to fetch instance stats:", err);
+        setInstanceStatsError("Could not load instance stats.");
+      }
+    }
+
+    fetchInstanceStats();
+  }, []);
+
+
   return (
     <>
       <NavigationBar />
@@ -258,6 +292,28 @@ export default function About() {
               </p>
             </div>
           </section>
+
+          <section className="about-section instance-stats" style={{ background: "#f0f9ff" }}>
+            <div className="container">
+              <h2>Health Resource Statistics</h2>
+              {instanceStatsError && <p style={{ color: "red" }}>{instanceStatsError}</p>}
+              <div className="stats-grid">
+                <div className="stat-card">
+                  <strong>{instanceStats.clinics}</strong>
+                  <span>Clinics</span>
+                </div>
+                <div className="stat-card">
+                  <strong>{instanceStats.services}</strong>
+                  <span>Health Services</span>
+                </div>
+                <div className="stat-card">
+                  <strong>{instanceStats.pharmacies}</strong>
+                  <span>Pharmacies</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
 
           <section className="about-section team" style={{ background: "#e0f2fe" }}>
             <div className="container">
