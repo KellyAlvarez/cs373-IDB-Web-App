@@ -50,7 +50,7 @@ def list_clinics():
         return jsonify({"error": "database unavailable"}), 503
 
 
-@clinics_bp.get("/clinics/<int:clinic_id>")
+@clinics_bp.get("/<int:clinic_id>")
 def get_clinic_with_id(clinic_id):
     try:
         session = get_session()

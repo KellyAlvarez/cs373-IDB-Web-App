@@ -1,6 +1,6 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Integer, String, DateTime, func
-from sqlalchemy.dialects.mysql import JSON
+from sqlalchemy import Integer, String, DateTime, func, JSON # import JSON here so it can be used both for MySQL and SQLite
+# from sqlalchemy.dialects.mysql import JSON
 
 class Base(DeclarativeBase):
     pass
