@@ -4,6 +4,6 @@ from .services import services_bp
 from .pharmacies import pharmacies_bp
 
 def temp(app):
-    app.register_blueprint(clinics_bp, url_prefix = "/clinics")
-    app.register_blueprint(services_bp, url_prefix = "/services")
-    app.register_blueprint(pharmacies_bp, url_prefix = "/pharmacies")
+    app.register_blueprint(clinics_bp, url_prefix = "/api/clinics")
+    app.register_blueprint(services_bp, url_prefix = "/api/services")
+    app.register_blueprint(pharmacies_bp, url_prefix = "/api/pharmacies")
