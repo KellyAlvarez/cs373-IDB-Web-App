@@ -16,7 +16,7 @@ def extract_address(raw_str):
         return ""
 
 def get_distance(origin, destination):
-    API_KEY = "AIzaSyAC-YDovcmfmt3ZyZ2A2NtsFwcmTZVEfgg"
+    API_KEY = ""
     try:
         if not origin or not destination:
             print(f"[DEBUG] get_distance: Empty origin or destination: origin='{origin}', destination='{destination}'")
