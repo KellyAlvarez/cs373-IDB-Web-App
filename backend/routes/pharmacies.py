@@ -116,7 +116,7 @@ def sync_pharmacies():
 
     # fetch and import the data
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    file_path = os.path.join(BASE_DIR, "data", "pharmacies.json")
+    file_path = os.path.join(BASE_DIR, "data", "pharmacy_austin_region.json")
 
     try:
         with open(file_path, "r", encoding="utf-8") as f:
