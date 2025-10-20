@@ -29,7 +29,7 @@ def _attempt_schema_initialization(app):
             return
 
         try:
-            # Base.metadata.drop_all(bind=engine)
+            Base.metadata.drop_all(bind=engine)
             Base.metadata.create_all(bind=engine)
             _schema_initialized = True
             app.logger.info("Database schema initialised.")

@@ -8,6 +8,7 @@ class Base(DeclarativeBase):
 class Clinic(Base):
     __tablename__ = "clinics"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    address: Mapped[str] = mapped_column(String(200), nullable=False)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     city: Mapped[str] = mapped_column(String(80))
     state: Mapped[str] = mapped_column(String(2))

@@ -6,6 +6,9 @@ from config import Config
 from db import init_db, get_session, get_engine, remove_session
 from models import Base, Clinic
 
+from scraping_script import scrap_clinic_data
+
+
 clinics_bp = Blueprint("clinics", __name__)
 
 app = current_app
@@ -69,12 +72,20 @@ def get_clinic_with_id(clinic_id):
     else:
         return jsonify({
                 "id": clinic.id,
+                "address": clinic.address,
                 "name": clinic.name,
                 "clinic_city": clinic.city,
                 "clinic_state": clinic.state,
                 "clinic_zip": clinic.zip,
                 "clinic_license_type": clinic.license_type,
             })
+    
+
+@clinics_bp.post("/sync")
+def sync():
+    scrap_clinic_data() 
+    return jsonify({"message" : "yayy!"}), 201
+
 
 
 
