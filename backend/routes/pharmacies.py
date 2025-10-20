@@ -1,15 +1,18 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from config import Config
 from db import init_db, get_session, get_engine, remove_session
 import requests
-from models import Pharmacy
+from models import Pharmacy, Clinic, HealthService
 import json
 import os
+from closest_functions import find_closest_entities
+
 
 pharmacies_bp = Blueprint("pharmacy", __name__)
+app = current_app
 
 # @pharmacies_bp.get("/test")
 # def pharmacy():
@@ -103,6 +106,51 @@ def get_pharmacy_by_id(pharmacy_id):
         "pharmacy_delivers": pharmacy.pharmacy_delivers,
         "pharmacy_medicaid": pharmacy.pharmacy_medicaid,
     }), 200
+
+
+@pharmacies_bp.get("/<int:pharmacy_id>/closest_clinics")
+def get_top_clinics(pharmacy_id):
+    try:
+        session = get_session()
+    except RuntimeError:
+        return jsonify({"error": "database unavailable"}), 503
+
+    pharmacy = session.query(Pharmacy).filter(Pharmacy.id == pharmacy_id).first()
+    if pharmacy is None:
+        return jsonify({"error": "pharmacy not found"}), 404
+
+    try:
+        closest_ids = find_closest_entities(app, pharmacy, session, Clinic, "pharmacy_address", "closest_clinics", "address")
+    except SQLAlchemyError as exc:
+        app.logger.error("Error querying clinics: %s", exc)
+        return jsonify({"error": "database unavailable"}), 503
+
+    return jsonify({"pharmacy_id": pharmacy.id, "closest_clinics": closest_ids})
+
+
+
+@pharmacies_bp.get("/<int:pharmacy_id>/closest_services")
+def get_top_services(pharmacy_id):
+    try:
+        session = get_session()
+    except RuntimeError:
+        return jsonify({"error": "database unavailable"}), 503
+
+    pharmacy = session.query(Pharmacy).filter(Pharmacy.id == pharmacy_id).first()
+    if pharmacy is None:
+        return jsonify({"error": "pharmacy not found"}), 404
+
+    try:
+        closest_ids = find_closest_entities(app, pharmacy, session, HealthService, "pharmacy_address", "closest_services", "street_address")
+    except SQLAlchemyError as exc:
+        app.logger.error("Error querying services: %s", exc)
+        return jsonify({"error": "database unavailable"}), 503
+
+    return jsonify({"pharmacy_id": pharmacy.id, "closest_services": closest_ids})
+
+
+
+
 
 # scrape data from API
 @pharmacies_bp.route("/sync", methods=["GET", "POST"])
