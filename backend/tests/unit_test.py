@@ -84,6 +84,7 @@ class BackendAPITestCase(unittest.TestCase):
             # Seed Clinics * 3
             c1 = Clinic(
                 name="AIDS Services of Austin - Moody Medical Clinic",
+                address="3836 Richmond Ave",
                 city="AUSTIN",
                 state="TX",
                 zip="78752",
@@ -91,6 +92,7 @@ class BackendAPITestCase(unittest.TestCase):
             )
             c2 = Clinic(
                 name="Austin Regional Clinic - Anderson Mill",
+                address="3901 E Davis St",
                 city="AUSTIN",
                 state="TX",
                 zip="78750",
@@ -98,6 +100,7 @@ class BackendAPITestCase(unittest.TestCase):
             )
             c3 = Clinic(
                 name="University of Texas, School of Nursing - Family Wellness Center",
+                address="2409 E Interstate Highway 2",
                 city="AUSTIN",
                 state="TX",
                 zip="78722",
@@ -116,20 +119,20 @@ class BackendAPITestCase(unittest.TestCase):
     # test 1: test pharmacy get by id - both a valid id and an invalid id
     def test_get_pharmacy_by_id_ok_and_404(self):
         existing_id = self.pharmacy_ids[0]
-        resp_ok = self.client.get(f"/pharmacies/{existing_id}")
+        resp_ok = self.client.get(f"/api/pharmacies/{existing_id}")
         self.assertEqual(resp_ok.status_code, 200)
         payload = resp_ok.get_json()
         self.assertEqual(payload["id"], existing_id)
         self.assertEqual(payload["pharmacy_name"], "HEB PHARMACY #094")
         self.assertEqual(payload["pharmacy_zip"], "78572")
 
-        resp_404 = self.client.get("/pharmacies/99999")
+        resp_404 = self.client.get("/api/pharmacies/99999")
         self.assertEqual(resp_404.status_code, 404)
         self.assertEqual(resp_404.get_json()["error"], "Pharmacy not found")
 
     # test 2: test pharmacy sync
     def test_pharmacies_sync_get_banner(self):
-        resp = self.client.get("/pharmacies/sync")
+        resp = self.client.get("/api/pharmacies/sync")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(
             resp.get_json()["message"],
@@ -139,7 +142,7 @@ class BackendAPITestCase(unittest.TestCase):
     # test 3: test pharmacy listing (with pagination)
     def test_list_pharmacies_pagination(self):
         page_size = 2
-        r1 = self.client.get(f"/pharmacies/?page=1&page_size={page_size}")
+        r1 = self.client.get(f"/api/pharmacies/?page=1&page_size={page_size}")
         self.assertEqual(r1.status_code, 200)
         d1 = r1.get_json()
         self.assertEqual(d1["page"], 1)
@@ -151,7 +154,7 @@ class BackendAPITestCase(unittest.TestCase):
         # gather all pages to avoid relying on implicit DB order
         seen = {}
         for page in range(1, d1["num_pages"] + 1):
-            r = self.client.get(f"/pharmacies/?page={page}&page_size={page_size}")
+            r = self.client.get(f"/api/pharmacies/?page={page}&page_size={page_size}")
             self.assertEqual(r.status_code, 200)
             data = r.get_json()
             for item in data["pharmacies"]:
@@ -174,7 +177,7 @@ class BackendAPITestCase(unittest.TestCase):
     # test 4: test health service listing (with pagination)
     def test_list_health_services_pagination(self):
         page_size = 2
-        r1 = self.client.get(f"/services/?page=1&page_size={page_size}")
+        r1 = self.client.get(f"/api/services/?page=1&page_size={page_size}")
         self.assertEqual(r1.status_code, 200)
         d1 = r1.get_json()
         self.assertEqual(d1["page"], 1)
@@ -185,7 +188,7 @@ class BackendAPITestCase(unittest.TestCase):
 
         seen = {}
         for page in range(1, d1["num_pages"] + 1):
-            r = self.client.get(f"/services/?page={page}&page_size={page_size}")
+            r = self.client.get(f"/api/services/?page={page}&page_size={page_size}")
             self.assertEqual(r.status_code, 200)
             data = r.get_json()
             for item in data["health_services"]:
@@ -207,20 +210,20 @@ class BackendAPITestCase(unittest.TestCase):
     # test 5: test health service get by id - both a valid id and an invalid id
     def test_get_health_service_by_id_ok_and_404(self):
         existing_id = self.service_ids[0]
-        resp_ok = self.client.get(f"/services/{existing_id}")
+        resp_ok = self.client.get(f"/api/services/{existing_id}")
         self.assertEqual(resp_ok.status_code, 200)
         payload = resp_ok.get_json()
         self.assertEqual(payload["id"], existing_id)
         self.assertEqual(payload["facility_name"], "Bastrop WIC Clinic")
         self.assertEqual(payload["zip_code"], "78602")
 
-        resp_404 = self.client.get("/services/99999")
+        resp_404 = self.client.get("/api/services/99999")
         self.assertEqual(resp_404.status_code, 404)
         self.assertEqual(resp_404.get_json()["error"], "Service not found")
 
     # test 6: test health service sync
     def test_health_services_sync_get_banner(self):
-        resp = self.client.get("/services/sync")
+        resp = self.client.get("/api/services/sync")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(
             resp.get_json()["message"],
@@ -230,7 +233,7 @@ class BackendAPITestCase(unittest.TestCase):
     # test 7: test clinic listing (with pagination)
     def test_list_clinics_pagination(self):
         page_size = 2
-        r1 = self.client.get(f"/clinics/?page=1&page_size={page_size}")
+        r1 = self.client.get(f"/api/clinics/?page=1&page_size={page_size}")
         self.assertEqual(r1.status_code, 200)
         d1 = r1.get_json()
         self.assertEqual(d1["page"], 1)
@@ -243,7 +246,7 @@ class BackendAPITestCase(unittest.TestCase):
 
         seen = {}
         for page in range(1, num_pages + 1):
-            r = self.client.get(f"/clinics/?page={page}&page_size={page_size}")
+            r = self.client.get(f"/api/clinics/?page={page}&page_size={page_size}")
             self.assertEqual(r.status_code, 200)
             data = r.get_json()
             for item in data["clinics"]:
@@ -266,14 +269,14 @@ class BackendAPITestCase(unittest.TestCase):
     def test_get_clinic_by_id_ok_and_404(self):
         existing_id = self.clinic_ids[0]
 
-        resp_ok = self.client.get(f"/clinics/{existing_id}")
+        resp_ok = self.client.get(f"/api/clinics/{existing_id}")
         self.assertEqual(resp_ok.status_code, 200)
         payload = resp_ok.get_json()
         self.assertEqual(payload["id"], existing_id)
         self.assertEqual(payload["name"], "AIDS Services of Austin - Moody Medical Clinic")
         self.assertEqual(payload["state"], "TX")
 
-        resp_404 = self.client.get("/clinics/99999")
+        resp_404 = self.client.get("/api/clinics/99999")
         self.assertEqual(resp_404.status_code, 404)
         self.assertEqual(resp_404.get_json()["error"], "clinic not found")
 
