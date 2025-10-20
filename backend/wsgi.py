@@ -1,1 +1,1 @@
-from app import app as application  # EB expects `application`
+from api import app as application  # EB expects `application`

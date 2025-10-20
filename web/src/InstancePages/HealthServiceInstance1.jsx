@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
 import { Container, Row, Col, Card, ListGroup, Button, Spinner } from 'react-bootstrap';
-import './HealthServiceInstance1.css';
 import NavigationBar from '../NavigationBar';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import './HealthServiceInstance1.css';
 
 export function HealthServiceInstance1() {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export function HealthServiceInstance1() {
   useEffect(() => {
     const fetchService = async () => {
       try {
-        const res = await fetch(`http://localhost:8080/services/${id}`);
+        const res = await fetch(`http://localhost:8080/api/services/${id}`);
         if (!res.ok) throw new Error("Failed to fetch service");
         const data = await res.json();
 

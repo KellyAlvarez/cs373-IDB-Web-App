@@ -32,9 +32,10 @@ def insert_data(cursor, data):
         return
 
 
-    columns = ["name", "city", "state", "zip", "license_type"]
+    columns = ["name", "address_1", "city", "state", "zip", "license_type"]
+    actual_columns = ["name", "address", "city", "state", "zip", "license_type"]
     placeholders = ", ".join(["%s"] * len(columns))
-    col_names = ", ".join([f"`{c}`" for c in columns])
+    col_names = ", ".join([f"`{c}`" for c in actual_columns])
     insert_stmt = f"INSERT INTO clinics ({col_names}) VALUES ({placeholders})"
 
     values = [
@@ -45,7 +46,7 @@ def insert_data(cursor, data):
 
 
 # --- MAIN EXECUTION ---
-def main():
+def scrap_clinic_data():
     try:
         data = fetch_data()
         if not data:
@@ -77,4 +78,4 @@ def main():
             cnx.close()
 
 if __name__ == "__main__":
-    main()
+    scrap_clinic_data()
