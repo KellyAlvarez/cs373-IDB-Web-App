@@ -29,41 +29,54 @@ frontend-tests:
 # run postman tests
 api-test:
   stage: test
-  image: postman/newman:alpine
+  image: docker:25.0.3
   services:
     - docker:dind
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - apk add --no-cache nodejs npm bash curl
+    - apk add --no-cache nodejs npm bash curl jq
   script:
-    - set -e
-    # 1. Build and start backend container (exposes port 8080 to localhost)
+    # 1. Start backend and DB
     - cd backend
     - docker compose up -d db api
     - cd ..
 
-    # 2. Wait for API to be healthy (give it time to start)
+    # 2. Wait for API to be ready
     - echo "Waiting for API to be healthy..."
     - for i in {1..30}; do
-        if curl -s http://localhost:8080/api/clinics > /dev/null; then
-          echo "API is up!";
+        if curl -sf http://localhost:8080/api/clinics > /dev/null; then
+          echo "✅ API is up!";
           break;
         fi;
         echo "Still waiting for API... ($i/30)";
         sleep 2;
+        if [ $i -eq 30 ]; then echo "❌ API failed to start"; exit 1; fi;
       done
 
     # 3. Install newman
     - npm install -g newman
 
-    # 4. Run Postman tests (same as local)
-    - newman run tests/MyHealthMatters.postman_collection.json --env-var basePath=http://localhost:8080
+    # 4. Run Postman tests — fail pipeline if *any* test fails
+    - |
+      set -e
+      echo "🚀 Running Postman tests..."
+      newman run tests/MyHealthMatters.postman_collection.json \
+        --env-var basePath=http://localhost:8080 \
+        --reporters cli,junit \
+        --reporter-junit-export newman-results.xml
 
-    # 5. Stop containers
+    # 5. Always clean up containers
     - cd backend
     - docker compose down
+  artifacts:
+    when: always
+    reports:
+      junit: newman-results.xml
+    paths:
+      - newman-results.xml
+    expire_in: 1 week
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH != "main"'
