@@ -36,27 +36,35 @@ api-test:
   before_script:
     - apk add --no-cache nodejs npm bash curl
   script:
-    # 1. Build and start backend container (API + DB)
+    # 1. Build and start backend container (exposes port 8080 to localhost)
     - cd backend
     - docker compose up -d db api
     - cd ..
 
-    # 2. Install Newman
+    # 2. Wait for API to be healthy (give it time to start)
+    - echo "Waiting for API to be healthy..."
+    - for i in {1..30}; do
+        if curl -s http://localhost:8080/api/clinics > /dev/null; then
+          echo "API is up!";
+          break;
+        fi;
+        echo "Still waiting for API... ($i/30)";
+        sleep 2;
+      done
+
+    # 3. Install newman
     - npm install -g newman
 
-    # 3. Run Postman tests
-    #    Use host.docker.internal to reach the API running inside Docker
-    - newman run tests/MyHealthMatters.postman_collection.json --env-var basePath=http://host.docker.internal:8080 || (cd backend && docker compose logs api && exit 1)
+    # 4. Run Postman tests (same as local)
+    - newman run tests/MyHealthMatters.postman_collection.json --env-var basePath=http://localhost:8080 || (cd backend && docker compose logs api && exit 1)
 
-    # 4. Stop containers
+    # 5. Stop containers
     - cd backend
     - docker compose down
-
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH != "main"'
       when: manual
-
   allow_failure: false
 
 # unit tests (selenium)
