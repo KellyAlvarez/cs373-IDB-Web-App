@@ -33,20 +33,20 @@ deploy-web:
     - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
     - ls -la web/dist
 
-    #1. Sync assets
+    # 1. Sync all built assets except index.html
     - >
       aws s3 sync web/dist "s3://$S3_BUCKET"
       --exclude "index.html"
       --cache-control "public,max-age=31536000,immutable"
       --delete
 
-    #2. Upload index.html
+    # 2. Upload index.html with short cache
     - >
       aws s3 cp web/dist/index.html "s3://$S3_BUCKET/index.html"
       --cache-control "public,max-age=60"
       --content-type "text/html; charset=utf-8"
 
-    #3. Invalidate only Index.html and root
+    # 3. Invalidate SPA shell + root
     - >
       aws cloudfront create-invalidation
       --distribution-id "$CF_DIST_ID"
@@ -56,3 +56,48 @@ deploy-web:
   environment:
     name: production
     url: https://$PUBLIC_HOSTNAME
+
+
+build-backend:
+  stage: build
+  image: python:3.11-slim
+  only:
+    - main
+  script:
+    - cd backend
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    # Ensure Elastic Beanstalk sees only needed files
+    - zip -r ../backend-deploy.zip . -x "*.git*" "__pycache__/*" "*.pytest_cache/*"
+  artifacts:
+    when: on_success
+    expire_in: 1 week
+    paths:
+      - backend-deploy.zip
+
+
+deploy-backend:
+  stage: deploy
+  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
+  needs:
+    - job: build-backend
+      artifacts: true
+  script:
+    - aws --version
+    - test -n "$EB_APP" -a -n "$EB_ENV" || (echo "EB_APP/EB_ENV not set"; exit 1)
+    # Upload to S3 and deploy to Elastic Beanstalk
+    - aws s3 cp backend-deploy.zip "s3://$EB_BUCKET/backend-deploy.zip"
+    - >
+      aws elasticbeanstalk create-application-version
+      --application-name "$EB_APP"
+      --version-label "build-$CI_PIPELINE_ID"
+      --source-bundle S3Bucket="$EB_BUCKET",S3Key="backend-deploy.zip"
+    - >
+      aws elasticbeanstalk update-environment
+      --environment-name "$EB_ENV"
+      --version-label "build-$CI_PIPELINE_ID"
+  only:
+    - main
+  environment:
+    name: production-backend
+    url: https://api.$PUBLIC_HOSTNAME

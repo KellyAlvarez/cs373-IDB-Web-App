@@ -1,140 +1,189 @@
-import { Container, Row, Col, Card, ListGroup, Button } from 'react-bootstrap';
-import './HealthServiceInstance1.css';
-import servicesjson from "../services.sample.json";
+import { Container, Row, Col, Card, ListGroup, Button, Spinner } from 'react-bootstrap';
 import NavigationBar from '../NavigationBar';
-import { useParams } from 'react-router-dom';
-import { useNavigate } from "react-router-dom";
-
+import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import './HealthServiceInstance1.css';
 
 export function HealthServiceInstance1() {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const API_KEY = "";
 
-    // routing stuff
-    const navigate = useNavigate();
-    const handleClick = (path) => {
-        navigate(path);
+  const [service, setService] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [fullAddress, setFullAddress] = useState('');
+
+  // fetch backend data
+  useEffect(() => {
+    const fetchService = async () => {
+      try {
+        const res = await fetch(`http://localhost:8080/api/services/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch service");
+        const data = await res.json();
+
+        // parse street_address json
+        if (data.street_address) {
+          try {
+            const parsed = JSON.parse(data.street_address); // parse street_address json
+            const human = JSON.parse(parsed.human_address); // parse human_address json
+            data.street_address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
+            setFullAddress(data.street_address)
+          } catch (err) {
+            console.warn("Error parsing street_address:", err);
+          }
+        }
+        // parse website json
+        if (data.website) {
+          try {
+            const parsed = JSON.parse(data.website);
+            data.website = parsed.url || data.website;
+          } catch (err) {
+            console.warn("Error parsing website:", err);
+          }
+        }
+
+        setService(data);
+      } catch (err) {
+        console.error("Error fetching service:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
     };
-    const clinicLink = "/clinics"
-    const pharmacyLink = "/pharmacies"
+    fetchService();
+  }, [id]);
 
-    const handleViewClinic = (id) => navigate(`/clinic/${id}`);
-    const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
 
-    // service json info
-    const { id } = useParams()
-    const serviceData = servicesjson[id];
-    if (!serviceData) { // handle invalid id
-        return <div>Service not found</div>;
-    }
+  // navigation helpers
+  const handleClick = (path) => navigate(path);
+  const handleViewClinic = (id) => navigate(`/clinic/${id}`);
+  const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
 
-    // temp service info
-    const service = {
-        ...serviceData,
-    };
+  // Maps Embed API URL (unlimited requests!)
+  const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
+    
+  // Street View Static API URL (cheaper than interactive)
+  const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
-    return (
-        <>
-            <NavigationBar />
-            <div className="health-service-instance">
-                <Container className="mt-4">
-                    <Row className="g-4">
-                        {/* Main Info */}
-                        <Col lg={8}>
-                            <Card className="service-card mb-4" style={{ width: '700px', height: '800px' }}>
-                                <Card.Img
-                                    variant="top"
-                                    src={service.image}
-                                    alt={service.name}
-                                    className="service-image"
-                                />
-                                <Card.Body>
-                                    <Card.Title className="service-title">{service.name}</Card.Title>
+  // render states
+  if (loading) return <div className="text-center mt-5"><Spinner animation="border" /></div>;
+  if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
+  if (!service) return <div className="text-center mt-5">Service not found</div>;
 
-                                    <h5>Eligibility</h5>
-                                    <p className="text-muted">{service.eligibility}</p>
+  return (
+    <>
+      <NavigationBar />
+      <div className="health-service-instance">
+        <Container className="mt-4">
+          <Row className="g-4">
+            {/* Main Info */}
+            <Col lg={8}>
+              <Card className="service-card mb-4" style={{ width: '700px' }}>
+                {/* {service.image && (
+                  <Card.Img
+                    variant="top"
+                    src={service.image}
+                    alt={service.name}
+                    className="service-image"
+                  />
+                )} */}
+                <Card.Body>
+                  <Card.Title className="service-title">{service.facility_name}</Card.Title>
 
-                                    <h5>Locations</h5>
-                                    <p className="text-muted">{service.locations.join(", ")}</p>
+                  {service.street_address && (
+                    <>
+                      <h5>Address</h5>
+                      <p className="text-muted">{service.street_address}</p>
+                    </>
+                  )}
 
-                                    <h5>Cost</h5>
-                                    <p className="text-muted">{service.cost_level}</p>
+                  {service.zip_code && (
+                    <>
+                      <h5>Zip Code</h5>
+                      <p className="text-muted">{service.zip_code}</p>
+                    </>
+                  )}
 
-                                    <h5>Delivery Modes</h5>
-                                    <p className="text-muted">{service.deliveryModes.join(", ")}</p>
+                  {service.hours && (
+                    <>
+                      <h5>Hours</h5>
+                      <p className="text-muted">{service.hours}</p>
+                    </>
+                  )}
 
-                                    <h5>Distance</h5>
-                                    <p className="text-muted">{service.distance}</p>
-                                </Card.Body>
-                            </Card>
-                        </Col>
+                  {service.website && (
+                    <>
+                      <h5>Website</h5>
+                      <p className="text-muted">{service.website && service.website !== "No website available" ?
+                        (<a href={service.website} target="_blank" rel="noopener noreferrer">{service.website}</a>) : ("N/A")}</p>
+                    </>
+                  )}
 
-                        <Col lg={4}>
-                            {/* Connected Clinics */}
-                            <Card className="mb-4">
-                                <Card.Header className="connected-header">
-                                    <h5 className="mb-0">Clinics Offering This Service</h5>
-                                </Card.Header>
-                                <ListGroup variant="flush">
-                                    {service.connectedClinics.map((clinic, i) => (
-                                        <ListGroup.Item
-                                            key={i}
-                                            className="connected-item d-flex justify-content-between align-items-center"
-                                        >
-                                            <span>{clinic.name}</span>
-                                            <Button onClick={() => handleViewClinic(clinic.id)} size="sm" variant="light">View</Button>
-                                        </ListGroup.Item>
-                                    ))}
-                                </ListGroup>
-                                <Button onClick={() => handleClick(clinicLink)} variant="dark" size="sm" className="rounded-pill">
-                                    Learn More
-                                </Button>
-                            </Card>
+                  {service.phone_number && (
+                    <>
+                      <h5>Phone Number</h5>
+                      <p className="text-muted">{service.phone_number}</p>
+                    </>
+                  )}
+                </Card.Body>
+              </Card>
+            </Col>
 
-                            {/* Connected Pharmacies */}
-                            <Card>
-                                <Card.Header className="connected-header">
-                                    <h5 className="mb-0">Pharmacies offering prescriptions</h5>
-                                </Card.Header>
-                                <ListGroup variant="flush">
-                                    {service.connectedPharmacies.map((pharmacy, i) => (
-                                        <ListGroup.Item
-                                            key={i}
-                                            className="connected-item d-flex justify-content-between align-items-center"
-                                        >
-                                            <span>{pharmacy.name}</span>
-                                            <Button onClick={() => handleViewPharmacy(pharmacy.id)} size="sm" variant="light">View</Button>
-                                        </ListGroup.Item>
-                                    ))}
-                                </ListGroup>
-                                <Button onClick={() => handleClick(pharmacyLink)} variant="dark" size="sm" className="rounded-pill">
-                                    Learn More
-                                </Button>
-                            </Card>
-                        </Col>
-                    </Row>
+            <Col lg={4}>
 
-                    {/* Embedded Video */}
-                    <Card className="mb-4">
-                        <Card.Header>
-                            <Card.Title className="service-title">Learn More About This Service</Card.Title>
-                        </Card.Header>
-                        <Card.Body className="p-0">
-                            <div className="video-container">
-                                <iframe
-                                    width="100%"
-                                    height="315"
-                                    src={service.video}
-                                    title="Educational video about mental health counseling"
-                                    frameBorder="0"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                ></iframe>
-                            </div>
-                        </Card.Body>
-                    </Card>
-                </Container>
-            </div>
-        </>
-    );
+              {/* Connected Clinics */}
+
+              {/* Connected Pharmacies */}
+
+            </Col>
+          </Row>
+
+          {/* Map */}
+
+                            {fullAddress && (
+                                <Row className="g-3">
+                                    <Col md={6}>
+                                        <Card className="mb-4">
+                                            <Card.Header>
+                                                <h5 className="mb-0">Location Map</h5>
+                                            </Card.Header>
+                                            <Card.Body className="p-0">
+                                                <iframe
+                                                    width="100%"
+                                                    height="400"
+                                                    style={{ border: 0 }}
+                                                    loading="lazy"
+                                                    allowFullScreen
+                                                    referrerPolicy="no-referrer-when-downgrade"
+                                                    src={mapEmbedUrl}
+                                                    title={`Map of ${service.facility_name}`}
+                                                />
+                                            </Card.Body>
+                                        </Card>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Card className="mb-4">
+                                            <Card.Header>
+                                                <h5 className="mb-0">Street View</h5>
+                                            </Card.Header>
+                                            <Card.Body className="p-0">
+                                                <img
+                                                    src={streetViewUrl}
+                                                    alt={`Street view of ${service.facility_name}`}
+                                                    style={{ width: '100%', height: '400px', objectFit: 'cover' }}
+                                                />
+                                            </Card.Body>
+                                        </Card>
+                                    </Col>
+                                </Row>
+                            )}
+
+        </Container>
+      </div>
+    </>
+  );
 }
 
 export default HealthServiceInstance1;
+

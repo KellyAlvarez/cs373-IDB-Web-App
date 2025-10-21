@@ -1,34 +1,60 @@
-import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
-import './PharmacyInstance1.css';
-import pharmaciesjason from "../pharmacies.sample.json";
+import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel, Spinner } from 'react-bootstrap';
 import NavigationBar from '../NavigationBar';
-import { useParams } from 'react-router-dom';
-import { useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react'
+import './PharmacyInstance1.css';
 
 export function PharmacyInstance1() {
 
-    // routing stuff
+    const API_KEY = "";
+
+
     const navigate = useNavigate();
-    const handleClick = (path) => {
-        navigate(path);
-    };
-    const serviceLink = "/services"
-    const clincsLink = "/clinics"
+    const { id } = useParams();
 
+    const [pharmacy, setPharmacy] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [fullAddress, setFullAddress] = useState('');
+
+    // fetch backend data
+    useEffect(() => {
+        const fetchPharmacy = async () => {
+        try {
+            const res = await fetch(`http://localhost:8080/api/pharmacies/${id}`);
+            if (!res.ok) throw new Error("Failed to fetch pharmacy");
+            const data = await res.json();
+            setPharmacy(data);
+
+            if (data.pharmacy_address) {
+                const address = `${data.pharmacy_address}`
+                setFullAddress(address);
+            }
+        } catch (err) {
+            console.error("Error fetching pharmacy:", err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+        };
+        fetchPharmacy();
+    }, [id]);
+
+
+    // navigation helpers
+    const handleClick = (path) => navigate(path);
     const handleViewClinic = (id) => navigate(`/clinic/${id}`);
-    const handleViewService = (id) => navigate(`/service/${id}`);
+    const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
 
-    // pharmacy json info
-    const { id } = useParams()
-    const pharmacyData = pharmaciesjason[id];
-    if (!pharmacyData) { // handle invalid id
-        return <div>Pharmacy not found</div>;
-    }
+    // render states
+    if (loading) return <div className="text-center mt-5"><Spinner animation="border" /></div>;
+    if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
+    if (!pharmacy) return <div className="text-center mt-5">Pharmacy not found</div>;
 
-    // temp pharmacy info
-    const pharmacy = {
-        ...pharmacyData,
-    };
+    const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
+    
+    // Street View Static API URL (cheaper than interactive)
+    const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
     return (
         <>
@@ -37,7 +63,7 @@ export function PharmacyInstance1() {
                 <Container className="mt-4">
                     {/* Main Info */}
                     <Card className="mb-4" style={{ width: '1000px', height: '1000px' }}>
-                        <Carousel interval={4000} pause="hover">
+                        {/* <Carousel interval={4000} pause="hover">
                             {pharmacy.images.map((imgUrl, index) => (
                                 <Carousel.Item key={index}>
                                     <img
@@ -47,37 +73,33 @@ export function PharmacyInstance1() {
                                     />
                                 </Carousel.Item>
                             ))}
-                        </Carousel>
+                        </Carousel> */}
                         <Card.Body>
-                            <Card.Title as="h2" className="pharmacy-title">{pharmacy.name}</Card.Title>
+                            <Card.Title as="h2" className="pharmacy-title">{pharmacy.pharmacy_name}</Card.Title>
 
-                            <h5>Location</h5>
-                            <p className="text-muted">{pharmacy.address}</p>
+                            <h5>Address</h5>
+                            <p className="text-muted">{pharmacy.pharmacy_address}</p>
 
-                            <h5>Hours</h5>
-                            <p className="text-muted">{pharmacy.hours}</p>
+                            <h5>Zip Code</h5>
+                            <p className="text-muted">{pharmacy.pharmacy_zip}</p>
 
-                            <h5>Pharmacists</h5>
-                            <ul className="list-unstyled">
-                                {pharmacy.pharmacists.map((pharmacist, i) => (
-                                    <li key={i} className="text-muted">{pharmacist}</li>
-                                ))}
-                            </ul>
+                            <h5>Phone Number</h5>
+                            <p className="text-muted">{pharmacy.pharmacy_phone_number}</p>
 
-                            <h5>Insurance Accepted</h5>
-                            <p className="text-muted">{pharmacy.insurancesAccepted.join(', ')}</p>
+                            <h5>County</h5>
+                            <p className="text-muted">{pharmacy.pharmacy_county}</p>
 
-                            <h5>Delivery</h5>
-                            <p className="text-muted">{pharmacy.deliveryAvailable.join(', ')}</p>
+                            <h5>Delivers</h5>
+                            <p className="text-muted">{pharmacy.pharmacy_delivers}</p>
 
-                            <h5>Contact</h5>
-                            <p className="text-muted">{pharmacy.contactInfo}</p>
+                            <h5>Medicaid</h5>
+                            <p className="text-muted">{pharmacy.pharmacy_medicaid}</p>
                         </Card.Body>
                     </Card>
 
                     <Row className="mt-4">
                         {/* Connected Clinics */}
-                        <Col md={6}>
+                        {/* <Col md={6}>
                             <Card className="mb-4">
                                 <Card.Header className="clinic-header">
                                     <h5 className="mb-0">Connected Clinics</h5>
@@ -99,10 +121,10 @@ export function PharmacyInstance1() {
                                     Learn More
                                 </Button>
                             </Card>
-                        </Col>
+                        </Col> */}
 
                         {/* Connected Health Services */}
-                        <Col md={6}>
+                        {/* <Col md={6}>
                             <Card className="mb-4">
                                 <Card.Header className="services-header">
                                     <h5 className="mb-0">Related Health Services</h5>
@@ -124,12 +146,12 @@ export function PharmacyInstance1() {
                                     Learn More
                                 </Button>
                             </Card>
-                        </Col>
+                        </Col> */}
                     </Row>
 
 
                     {/* Map */}
-                    <Card>
+                    {/* <Card>
                         <Card.Header>
                             <h5 className="mb-0">Location Map</h5>
                         </Card.Header>
@@ -147,7 +169,7 @@ export function PharmacyInstance1() {
                                 />
                             </div>
                         </Card.Body>
-                    </Card>
+                    </Card> */}
 
                     {/* Info Table */}
                     <Row className="mt-5">
@@ -161,37 +183,79 @@ export function PharmacyInstance1() {
                                         <tbody>
                                             <tr>
                                                 <td><strong>Pharmacy Name</strong></td>
-                                                <td>{pharmacy.name}</td>
+                                                <td>{pharmacy.pharmacy_name}</td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Address</strong></td>
-                                                <td>{pharmacy.address}</td>
+                                                <td>{pharmacy.pharmacy_address}</td>
                                             </tr>
                                             <tr>
-                                                <td><strong>Hours</strong></td>
-                                                <td>{pharmacy.hours}</td>
+                                                <td><strong>Zip Code</strong></td>
+                                                <td>{pharmacy.pharmacy_zip}</td>
                                             </tr>
                                             <tr>
-                                                <td><strong>Distance</strong></td>
-                                                <td>{pharmacy.distance}</td>
+                                                <td><strong>Phone Number</strong></td>
+                                                <td>{pharmacy.pharmacy_phone_number}</td>
                                             </tr>
                                             <tr>
-                                                <td><strong>Pharmacists</strong></td>
-                                                <td>{pharmacy.pharmacists.join(', ')}</td>
+                                                <td><strong>County</strong></td>
+                                                <td>{pharmacy.pharmacy_county}</td>
                                             </tr>
                                             <tr>
-                                                <td><strong>Phone</strong></td>
-                                                <td>{pharmacy.contactInfo}</td>
+                                                <td><strong>Delivers</strong></td>
+                                                <td>{pharmacy.pharmacy_delivers}</td>
                                             </tr>
                                             <tr>
-                                                <td><strong>Insurance</strong></td>
-                                                <td>{pharmacy.insurancesAccepted.join(', ')}</td>
+                                                <td><strong>Medicaid</strong></td>
+                                                <td>{pharmacy.pharmacy_medicaid}</td>
                                             </tr>
                                         </tbody>
                                     </Table>
                                 </Card.Body>
                             </Card>
                         </Col>
+
+                        {/* Map and Street View Side by Side */}
+                        {fullAddress && (
+                            <Row className="g-3">
+                                <Col md={6}>
+                                    <Card className="mb-4">
+                                        <Card.Header>
+                                            <h5 className="mb-0">Location Map</h5>
+                                        </Card.Header>
+                                        <Card.Body className="p-0">
+                                            <iframe
+                                                width="100%"
+                                                height="400"
+                                                style={{ border: 0 }}
+                                                loading="lazy"
+                                                allowFullScreen
+                                                referrerPolicy="no-referrer-when-downgrade"
+                                                src={mapEmbedUrl}
+                                                title={`Map of ${pharmacy.pharmacy_name}`}
+                                            />
+                                        </Card.Body>
+                                    </Card>
+                                </Col>
+                                <Col md={6}>
+                                    <Card className="mb-4">
+                                        <Card.Header>
+                                            <h5 className="mb-0">Street View</h5>
+                                        </Card.Header>
+                                        <Card.Body className="p-0">
+                                            <img
+                                                src={streetViewUrl}
+                                                alt={`Street view of ${pharmacy.pharmacy_name}`}
+                                                style={{ width: '100%', height: '400px', objectFit: 'cover' }}
+                                            />
+                                        </Card.Body>
+                                    </Card>
+                                </Col>
+                            </Row>
+                            )}
+
+
+                        
                     </Row>
                 </Container>
             </div>

@@ -1,0 +1,285 @@
+import os
+import unittest
+
+# Use an in-memory SQLite DB for tests BEFORE importing the app module.
+# This ensures create_app() inside app.py initializes against SQLite.
+os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
+
+from app import app
+from db import get_session
+from models import Base, Pharmacy, HealthService, Clinic
+
+class BackendAPITestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """
+        One-time app + DB init for all tests.
+        """
+        app.config["TESTING"] = True
+        cls.client = app.test_client()
+
+        # Create schema (defensive: app usually does this, but keep it explicit)
+        # Using the same engine the app already initialized.
+        with app.app_context():
+            sess = get_session()
+            # Seed Pharmacies * 3
+            p1 = Pharmacy(
+                pharmacy_name="HEB PHARMACY #094",
+                pharmacy_address="2409 E Interstate Highway 2",
+                pharmacy_zip="78572",
+                pharmacy_phone_number="9562056755",
+                pharmacy_county="108 - ",
+                pharmacy_delivers="No",
+                pharmacy_medicaid="Yes",
+            )
+            p2 = Pharmacy(
+                pharmacy_name="WALGREENS #12165",
+                pharmacy_address="3901 E Davis St",
+                pharmacy_zip="77301",
+                pharmacy_phone_number="9367606600",
+                pharmacy_county="170 - ",
+                pharmacy_delivers="No",
+                pharmacy_medicaid="Yes",
+            )
+            p3 = Pharmacy(
+                pharmacy_name="Costco Pharmacy #1018",
+                pharmacy_address="3836 Richmond Ave",
+                pharmacy_zip="77027",
+                pharmacy_phone_number="8323255859",
+                pharmacy_county="101 - ",
+                pharmacy_delivers="No",
+                pharmacy_medicaid="Yes",
+            )
+            sess.add_all([p1, p2, p3])
+
+            # Seed Health Services * 3
+            # Note: since our street_address is stored as JSON
+            # too keep it consistent, we use a JSON-encoded string
+            hs1 = HealthService(
+                facility_name="Bastrop WIC Clinic",
+                street_address='{"address":"443 Texas Highway 71","city":"Bastrop"}',
+                zip_code="78602",
+                hours="Mon 7:30-7",
+                website="No website available",
+                phone_number="512-972-4942",
+            )
+            hs2 = HealthService(
+                facility_name="Blackland Neighborhood Center",
+                street_address='{"address":"2005 Salina St","city":"Austin"}',
+                zip_code="78722",
+                hours="Mon-Fri 8-4:30",
+                website="No website available",
+                phone_number="512-972-5790",
+            )
+            hs3 = HealthService(
+                facility_name="Clarksville Community Health Center",
+                street_address='{"address":"1000 Toyath Street","city":"Austin"}',
+                zip_code="78703",
+                hours="Mon-Fri 8-4:30",
+                website='{"url":"http://www.example.com"}',
+                phone_number="No phone number listed",
+            )
+            sess.add_all([hs1, hs2, hs3])
+
+            # Seed Clinics * 3
+            c1 = Clinic(
+                name="AIDS Services of Austin - Moody Medical Clinic",
+                address="3836 Richmond Ave",
+                city="AUSTIN",
+                state="TX",
+                zip="78752",
+                license_type="HIV/STD",
+            )
+            c2 = Clinic(
+                name="Austin Regional Clinic - Anderson Mill",
+                address="3901 E Davis St",
+                city="AUSTIN",
+                state="TX",
+                zip="78750",
+                license_type="Private",
+            )
+            c3 = Clinic(
+                name="University of Texas, School of Nursing - Family Wellness Center",
+                address="2409 E Interstate Highway 2",
+                city="AUSTIN",
+                state="TX",
+                zip="78722",
+                license_type="FQHC",
+            )
+            sess.add_all([c1, c2, c3])
+
+            sess.commit()
+
+            # Keep the inserted primary keys for later assertions
+            cls.pharmacy_ids = [p1.id, p2.id, p3.id]
+            cls.service_ids = [hs1.id, hs2.id, hs3.id]
+            cls.clinic_ids = [c1.id, c2.id, c3.id]
+
+    
+    # test 1: test pharmacy get by id - both a valid id and an invalid id
+    def test_get_pharmacy_by_id_ok_and_404(self):
+        existing_id = self.pharmacy_ids[0]
+        resp_ok = self.client.get(f"/api/pharmacies/{existing_id}")
+        self.assertEqual(resp_ok.status_code, 200)
+        payload = resp_ok.get_json()
+        self.assertEqual(payload["id"], existing_id)
+        self.assertEqual(payload["pharmacy_name"], "HEB PHARMACY #094")
+        self.assertEqual(payload["pharmacy_zip"], "78572")
+
+        resp_404 = self.client.get("/api/pharmacies/99999")
+        self.assertEqual(resp_404.status_code, 404)
+        self.assertEqual(resp_404.get_json()["error"], "Pharmacy not found")
+
+    # test 2: test pharmacy sync
+    def test_pharmacies_sync_get_banner(self):
+        resp = self.client.get("/api/pharmacies/sync")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(
+            resp.get_json()["message"],
+            "make a POST request to this endpoint to import data. :-)"
+        )
+
+    # test 3: test pharmacy listing (with pagination)
+    def test_list_pharmacies_pagination(self):
+        page_size = 2
+        r1 = self.client.get(f"/api/pharmacies/?page=1&page_size={page_size}")
+        self.assertEqual(r1.status_code, 200)
+        d1 = r1.get_json()
+        self.assertEqual(d1["page"], 1)
+        self.assertEqual(d1["page_size"], page_size)
+        self.assertEqual(d1["total"], 3)
+        self.assertEqual(d1["num_pages"], 2)
+        self.assertEqual(len(d1["pharmacies"]), page_size)
+
+        # gather all pages to avoid relying on implicit DB order
+        seen = {}
+        for page in range(1, d1["num_pages"] + 1):
+            r = self.client.get(f"/api/pharmacies/?page={page}&page_size={page_size}")
+            self.assertEqual(r.status_code, 200)
+            data = r.get_json()
+            for item in data["pharmacies"]:
+                seen[item["id"]] = item
+
+        # exact value checks by id
+        p1, p2, p3 = self.pharmacy_ids
+        self.assertEqual(seen[p1]["name"], "HEB PHARMACY #094")
+        self.assertEqual(seen[p1]["pharmacy_zip"], "78572")
+        self.assertEqual(seen[p1]["pharmacy_medicaid"], "Yes")
+
+        self.assertEqual(seen[p2]["name"], "WALGREENS #12165")
+        self.assertEqual(seen[p2]["pharmacy_zip"], "77301")
+
+        self.assertEqual(seen[p3]["name"], "Costco Pharmacy #1018")
+        self.assertEqual(seen[p3]["pharmacy_zip"], "77027")
+
+        self.assertEqual(len(seen), 3)
+
+    # test 4: test health service listing (with pagination)
+    def test_list_health_services_pagination(self):
+        page_size = 2
+        r1 = self.client.get(f"/api/services/?page=1&page_size={page_size}")
+        self.assertEqual(r1.status_code, 200)
+        d1 = r1.get_json()
+        self.assertEqual(d1["page"], 1)
+        self.assertEqual(d1["page_size"], page_size)
+        self.assertEqual(d1["total"], 3)
+        self.assertEqual(d1["num_pages"], 2)
+        self.assertEqual(len(d1["health_services"]), page_size)
+
+        seen = {}
+        for page in range(1, d1["num_pages"] + 1):
+            r = self.client.get(f"/api/services/?page={page}&page_size={page_size}")
+            self.assertEqual(r.status_code, 200)
+            data = r.get_json()
+            for item in data["health_services"]:
+                seen[item["id"]] = item
+
+        s1, s2, s3 = self.service_ids
+        self.assertEqual(seen[s1]["name"], "Bastrop WIC Clinic")
+        self.assertEqual(seen[s1]["zip_code"], "78602")
+        self.assertIn("Bastrop", seen[s1]["street_address"])
+
+        self.assertEqual(seen[s2]["name"], "Blackland Neighborhood Center")
+        self.assertEqual(seen[s2]["zip_code"], "78722")
+
+        self.assertEqual(seen[s3]["name"], "Clarksville Community Health Center")
+        self.assertEqual(seen[s3]["zip_code"], "78703")
+
+        self.assertEqual(len(seen), 3)
+
+    # test 5: test health service get by id - both a valid id and an invalid id
+    def test_get_health_service_by_id_ok_and_404(self):
+        existing_id = self.service_ids[0]
+        resp_ok = self.client.get(f"/api/services/{existing_id}")
+        self.assertEqual(resp_ok.status_code, 200)
+        payload = resp_ok.get_json()
+        self.assertEqual(payload["id"], existing_id)
+        self.assertEqual(payload["facility_name"], "Bastrop WIC Clinic")
+        self.assertEqual(payload["zip_code"], "78602")
+
+        resp_404 = self.client.get("/api/services/99999")
+        self.assertEqual(resp_404.status_code, 404)
+        self.assertEqual(resp_404.get_json()["error"], "Service not found")
+
+    # test 6: test health service sync
+    def test_health_services_sync_get_banner(self):
+        resp = self.client.get("/api/services/sync")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(
+            resp.get_json()["message"],
+            "make a POST request to this endpoint to import data. :-)"
+        )
+
+    # test 7: test clinic listing (with pagination)
+    def test_list_clinics_pagination(self):
+        page_size = 2
+        r1 = self.client.get(f"/api/clinics/?page=1&page_size={page_size}")
+        self.assertEqual(r1.status_code, 200)
+        d1 = r1.get_json()
+        self.assertEqual(d1["page"], 1)
+        self.assertEqual(d1["page_size"], page_size)
+        self.assertEqual(d1["total"], 3)
+        self.assertEqual(len(d1["clinics"]), page_size)
+
+        # derive num_pages locally since clinics listing doesn't return it
+        num_pages = (d1["total"] + page_size - 1) // page_size
+
+        seen = {}
+        for page in range(1, num_pages + 1):
+            r = self.client.get(f"/api/clinics/?page={page}&page_size={page_size}")
+            self.assertEqual(r.status_code, 200)
+            data = r.get_json()
+            for item in data["clinics"]:
+                seen[item["id"]] = item
+
+        c1, c2, c3 = self.clinic_ids
+        self.assertEqual(seen[c1]["name"], "AIDS Services of Austin - Moody Medical Clinic")
+        self.assertEqual(seen[c1]["clinic_zip"], "78752")
+        self.assertEqual(seen[c1]["clinic_license_type"], "HIV/STD")
+
+        self.assertEqual(seen[c2]["name"], "Austin Regional Clinic - Anderson Mill")
+        self.assertEqual(seen[c2]["clinic_license_type"], "Private")
+
+        self.assertEqual(seen[c3]["name"], "University of Texas, School of Nursing - Family Wellness Center")
+        self.assertEqual(seen[c3]["clinic_license_type"], "FQHC")
+
+        self.assertEqual(len(seen), 3)
+
+    # test 8: test clinic get by id - both a valid id and an invalid id
+    def test_get_clinic_by_id_ok_and_404(self):
+        existing_id = self.clinic_ids[0]
+
+        resp_ok = self.client.get(f"/api/clinics/{existing_id}")
+        self.assertEqual(resp_ok.status_code, 200)
+        payload = resp_ok.get_json()
+        self.assertEqual(payload["id"], existing_id)
+        self.assertEqual(payload["name"], "AIDS Services of Austin - Moody Medical Clinic")
+        self.assertEqual(payload["state"], "TX")
+
+        resp_404 = self.client.get("/api/clinics/99999")
+        self.assertEqual(resp_404.status_code, 404)
+        self.assertEqual(resp_404.get_json()["error"], "clinic not found")
+
+
+if __name__ == "__main__":
+    unittest.main()
