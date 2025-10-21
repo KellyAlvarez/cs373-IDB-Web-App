@@ -31,28 +31,35 @@ api-test:
   stage: test
   image: docker:25.0.3
   services:
-    - name: docker:dind
+    - docker:dind
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - apk add --no-cache nodejs npm bash curl wait4ports
+    - apk add --no-cache nodejs npm bash curl
   script:
     # 1. build and start backend container
     - cd backend
-    - docker compose up -d api
+    - docker compose up -d db api
 
     # 2️. wait for backend API to be ready
-    - echo "Waiting for API to start on port 8080..."
-    - wait4ports -t 90 tcp://localhost:8080 || (echo "API didn't start in time!" && docker compose logs api && exit 1)
-    - cd ..
+    - echo "Waiting for API to be healthy..."
+    - |
+      for i in {1..30}; do
+        STATUS=$(docker compose ps --status running | grep api || true)
+        if docker compose ps --format json | grep -q '"Health": "healthy"'; then
+          echo "API is healthy!"
+          break
+        fi
+        echo "Still waiting for API... ($i/30)"
+        sleep 3
+      done
 
     # 3️. install newman and run postman tests
     - npm install -g newman
-    - newman run tests/MyHealthMatters.postman_collection.json --env-var baseUrl=http://localhost:8080
+    - docker compose run --rm -T api newman run /tests/MyHealthMatters.postman_collection.json --env-var baseUrl=http://api:8080
 
     # 4️. stop containers
-    - cd backend
     - docker compose down
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
