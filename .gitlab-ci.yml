@@ -1,6 +1,27 @@
 stages:
+  - test
   - build
   - deploy
+
+frontend-acceptance-tests:
+  stage: test
+  image: docker:24.0.2  # Docker CLI in GitLab
+  services:
+    - docker:24.0.2-dind  # Docker-in-Docker for container support
+  only:
+    - main
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker info  # optional, check Docker is running
+  script:
+    - docker compose run --rm acceptance-tests pytest -v
+  artifacts:
+    when: always
+    expire_in: 1 week
+    reports:
+      junit: selenium-results.xml
 
 build-job:
   stage: build
