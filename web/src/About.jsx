@@ -235,9 +235,9 @@ export default function About() {
       setInstanceStatsError("");
 
       try {
-        const clinicsResp = await axios.get(`http://localhost:8080/clinics`);
-        const servicesResp = await axios.get(`http://localhost:8080/services`);
-        const pharmaciesResp = await axios.get(`http://localhost:8080/pharmacies`);
+        const clinicsResp = await axios.get(`http://localhost:8080/api/clinics`);
+        const servicesResp = await axios.get(`http://localhost:8080/api/services`);
+        const pharmaciesResp = await axios.get(`http://localhost:8080/api/pharmacies`);
 
         const clinicsCount = clinicsResp.data.total;
         const servicesCount = servicesResp.data.total;

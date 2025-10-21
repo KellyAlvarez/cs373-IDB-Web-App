@@ -7,3 +7,5 @@ yarn-debug.log*
 *.log
 backend/__pycache__/
 *.zip
+__pycache__/
+*.pyc
