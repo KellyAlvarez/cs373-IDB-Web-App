@@ -2,7 +2,7 @@ stages:
   - build
   - deploy
 
-build-job:
+build-frontend:
   stage: build
   image: node:20-alpine
   only:
@@ -21,43 +21,6 @@ build-job:
     paths:
       - web/dist
 
-
-deploy-web:
-  stage: deploy
-  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
-  needs:
-    - job: build-job
-      artifacts: true
-  script:
-    - aws --version
-    - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
-    - ls -la web/dist
-
-    # 1. Sync all built assets except index.html
-    - >
-      aws s3 sync web/dist "s3://$S3_BUCKET"
-      --exclude "index.html"
-      --cache-control "public,max-age=31536000,immutable"
-      --delete
-
-    # 2. Upload index.html with short cache
-    - >
-      aws s3 cp web/dist/index.html "s3://$S3_BUCKET/index.html"
-      --cache-control "public,max-age=60"
-      --content-type "text/html; charset=utf-8"
-
-    # 3. Invalidate SPA shell + root
-    - >
-      aws cloudfront create-invalidation
-      --distribution-id "$CF_DIST_ID"
-      --paths "/index.html" "/"
-  only:
-    - main
-  environment:
-    name: production
-    url: https://$PUBLIC_HOSTNAME
-
-
 build-backend:
   stage: build
   image: python:3.11-slim
@@ -75,6 +38,37 @@ build-backend:
     paths:
       - backend-deploy.zip
 
+deploy-frontend:
+  stage: deploy
+  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
+  needs:
+    - job: build-frontend
+      artifacts: true
+  script:
+    - aws --version
+    - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
+    - ls -la web/dist
+
+    - >
+      aws s3 sync web/dist "s3://$S3_BUCKET"
+      --exclude "index.html"
+      --cache-control "public,max-age=31536000,immutable"
+      --delete
+
+    - >
+      aws s3 cp web/dist/index.html "s3://$S3_BUCKET/index.html"
+      --cache-control "public,max-age=60"
+      --content-type "text/html; charset=utf-8"
+
+    - >
+      aws cloudfront create-invalidation
+      --distribution-id "$CF_DIST_ID"
+      --paths "/index.html" "/"
+  only:
+    - main
+  environment:
+    name: production
+    url: https://$PUBLIC_HOSTNAME
 
 deploy-backend:
   stage: deploy
@@ -83,21 +77,24 @@ deploy-backend:
     - job: build-backend
       artifacts: true
   script:
-    - aws --version
-    - test -n "$EB_APP" -a -n "$EB_ENV" || (echo "EB_APP/EB_ENV not set"; exit 1)
-    # Upload to S3 and deploy to Elastic Beanstalk
-    - aws s3 cp backend-deploy.zip "s3://$EB_BUCKET/backend-deploy.zip"
-    - >
-      aws elasticbeanstalk create-application-version
-      --application-name "$EB_APP"
-      --version-label "build-$CI_PIPELINE_ID"
-      --source-bundle S3Bucket="$EB_BUCKET",S3Key="backend-deploy.zip"
-    - >
-      aws elasticbeanstalk update-environment
-      --environment-name "$EB_ENV"
-      --version-label "build-$CI_PIPELINE_ID"
+    - echo "Deploying backend to Elastic Beanstalk..."
+
+    - aws s3 cp backend-deploy.zip "s3://$EB_BUCKET/backend-deploy-$CI_PIPELINE_ID.zip"
+
+    - aws elasticbeanstalk create-application-version \
+        --application-name "$EB_APP" \
+        --version-label "build-$CI_PIPELINE_ID" \
+        --source-bundle S3Bucket="$EB_BUCKET",S3Key="backend-deploy-$CI_PIPELINE_ID.zip"
+
+    - aws elasticbeanstalk update-environment \
+        --environment-name "$EB_ENV" \
+        --version-label "build-$CI_PIPELINE_ID"
+
+    - aws elasticbeanstalk describe-environments \
+        --application-name "$EB_APP" \
+        --query 'Environments[0].VersionLabel'
   only:
     - main
   environment:
-    name: production-backend
-    url: https://api.$PUBLIC_HOSTNAME
+    name: production
+    url: https://www.myhealthmatters.me
