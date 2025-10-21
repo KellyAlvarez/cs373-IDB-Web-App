@@ -83,7 +83,13 @@ def get_clinic_with_id(clinic_id):
 
 @clinics_bp.post("/sync")
 def sync():
-    scrap_clinic_data() 
+    try:
+        session = get_session()
+    except RuntimeError:
+        return jsonify({"error": "database unavailable"}), 503
+    
+    
+    scrap_clinic_data(session) 
     return jsonify({"message" : "yayy!"}), 201
 
 

@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react';
 
 export function ClinicInstance1() {
 
-    const API_KEY = "AIzaSyAC-YDovcmfmt3ZyZ2A2NtsFwcmTZVEfgg";
+    const API_KEY = "";
 
     // routing stuff
     const navigate = useNavigate();
@@ -41,7 +41,7 @@ export function ClinicInstance1() {
                 
                 // Construct full address
                 if (data.address) {
-                    const address = `${data.address}, ${data.clinic_city}, ${data.clinic_state} ${data.clinic_zip}`;
+                    const address = `${data.address}`
                     setFullAddress(address);
                 }
             } catch (err) {
