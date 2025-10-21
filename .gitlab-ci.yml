@@ -59,7 +59,7 @@ api-test:
     - npm install -g newman
 
     # 4. Run Postman tests (same as local)
-    - newman run tests/MyHealthMatters.postman_collection.json --env-var basePath=http://localhost:8080 || (cd backend && docker compose logs api && exit 1)
+    - newman run tests/MyHealthMatters.postman_collection.json --env-var basePath=http://localhost:8080
 
     # 5. Stop containers
     - cd backend
