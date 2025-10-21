@@ -20,14 +20,16 @@ frontend-tests:
     when: always
     reports:
       junit: web/junit-report.xml
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
   allow_failure: false
 
 # run postman tests
 api-test:
   stage: test
-  image: docker:25.0.3
+  image: postman/newman:alpine
   services:
     - docker:dind
   variables:
@@ -67,14 +69,16 @@ api-test:
       when: manual
   allow_failure: false
 
-# unit tests (selenium)
+# acceptance tests (selenium)
 frontend-acceptance-tests:
   stage: test
   image: docker:24.0.2  # Docker CLI in GitLab
   services:
     - docker:24.0.2-dind  # Docker-in-Docker for container support
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
