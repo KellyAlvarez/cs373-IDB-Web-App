@@ -81,14 +81,16 @@ deploy-backend:
 
     - aws s3 cp backend-deploy.zip "s3://$EB_BUCKET/backend-deploy-$CI_PIPELINE_ID.zip"
 
-    - aws elasticbeanstalk create-application-version \
-        --application-name "$EB_APP" \
-        --version-label "build-$CI_PIPELINE_ID" \
-        --source-bundle S3Bucket="$EB_BUCKET",S3Key="backend-deploy-$CI_PIPELINE_ID.zip"
+    - >
+      aws elasticbeanstalk create-application-version
+      --application-name "$EB_APP"
+      --version-label "build-$CI_PIPELINE_ID"
+      --source-bundle S3Bucket="$EB_BUCKET",S3Key="backend-deploy-$CI_PIPELINE_ID.zip"
 
-    - aws elasticbeanstalk update-environment \
-        --environment-name "$EB_ENV" \
-        --version-label "build-$CI_PIPELINE_ID"
+    - >
+      aws elasticbeanstalk update-environment
+      --environment-name "$EB_ENV"
+      --version-label "build-$CI_PIPELINE_ID"
 
     - aws elasticbeanstalk describe-environments \
         --application-name "$EB_APP" \
