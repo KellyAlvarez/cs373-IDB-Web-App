@@ -6,6 +6,8 @@ stages:
 test-backend:
   stage: test
   image: python:3.11-slim
+  only:
+    - main
   variables:
     DATABASE_URL: "sqlite+pysqlite:///:memory:"   # use in-memory SQLite for tests
     PYTHONUNBUFFERED: "1"                         # show logs in real time in CI
