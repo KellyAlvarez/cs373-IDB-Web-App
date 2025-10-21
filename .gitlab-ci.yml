@@ -3,6 +3,27 @@ stages:
   - build
   - deploy
 
+# unit tests (jest)
+frontend-tests:
+  stage: test
+  image: node:20-alpine
+  before_script:
+    - cd web
+    - npm ci
+  script:
+    - npm test
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - web/node_modules/
+  artifacts:
+    when: always
+    reports:
+      junit: web/junit-report.xml
+  only:
+    - main
+  allow_failure: false
+
 # run postman tests
 api-test:
   stage: test
@@ -61,7 +82,8 @@ deploy-web:
   needs:
     - job: build-job
       artifacts: true
-    - job: api-test      # ensures tests pass before deployment
+    - job: api-test
+    - job: frontend-tests
   script:
     - aws --version
     - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
