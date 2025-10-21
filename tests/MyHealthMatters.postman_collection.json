@@ -1,0 +1,916 @@
+{
+	"info": {
+		"_postman_id": "747a9340-c37d-43d3-bdf2-5bb8fdf71f91",
+		"name": "MyHealthMatters API Design",
+		"description": "MyHealthMatters API — public endpoints for clinics, health services, and pharmacies.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48828157",
+		"_collection_link": "https://myhealthmatters.postman.co/workspace/MyHealthMatters-Workspace~6897a69a-afd2-4d32-88d0-a719c6f7a05f/collection/37184496-747a9340-c37d-43d3-bdf2-5bb8fdf71f91?action=share&source=collection_link&creator=48828157"
+	},
+	"item": [
+		{
+			"name": "Clinics",
+			"item": [
+				{
+					"name": "Clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response contains pagination and clinic data\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"clinics\");\r",
+									"  pm.expect(json.clinics).to.be.an(\"array\");\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/clinics",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"clinics"
+							]
+						},
+						"description": "Description: Get all instances of clinics model that provide low-cost healthcare services. Clinics can be filtered by distance, insurance, cost, etc.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Clinics",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/clinics",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"clinics"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Downtown Free Clinic\",\n    \"hours_open\": \"Mon–Fri 8am–6pm\",\n    \"faculty\": [\n      {\"name\": \"Dr. Sarah Lin\", \"role\": \"Medical Director\"},\n      {\"name\": \"Dr. Omar Khan\", \"role\": \"Family Physician\"}\n    ],\n    \"location\": \"123 Main St, City\",\n    \"insurances_accepted\": [\"Medicaid\", \"Blue Cross\", \"UnitedHealthcare\"],\n    \"appointments\": [\n      {\"date\": \"2025-10-01\", \"time\": \"09:00\"},\n      {\"date\": \"2025-10-02\", \"time\": \"13:00\"}\n    ],\n    \"distance_from_user\": \"5 miles\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Community Wellness Clinic\",\n    \"hours_open\": \"Mon–Sat 9am–5pm\",\n    \"faculty\": [\n      {\"name\": \"Dr. Miguel Santos\", \"role\": \"Owner\"},\n      {\"name\": \"Dr. Emily Zhu\", \"role\": \"Mental Health Specialist\"}\n    ],\n    \"location\": \"456 Elm St, City\",\n    \"insurances_accepted\": [\"Medicare\", \"Aetna\"],\n    \"appointments\": [\n      {\"date\": \"2025-10-03\", \"time\": \"10:30\"},\n      {\"date\": \"2025-10-04\", \"time\": \"15:00\"}\n    ],\n    \"distance_from_user\": \"10 miles\"\n  }\n]\n"
+						}
+					]
+				},
+				{
+					"name": "Clinics:id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.test(\"Clinic has id, name, city, state\", () => {\r",
+									"    pm.expect(json).to.have.keys(\"id\", \"name\", \"city\", \"state\");\r",
+									"  });\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/clinics/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"clinics",
+								"1"
+							]
+						},
+						"description": "Description: Get a specific instance of the clinics model.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Clinics:id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/clinics/:id",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"clinics",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n  \"id\": 1,\n  \"name\": \"Downtown Free Clinic\",\n  \"hours_open\": \"Mon–Fri 8am–6pm\",\n  \"faculty\": [\n    {\"name\": \"Dr. Sarah Lin\", \"role\": \"Medical Director\"},\n    {\"name\": \"Dr. Omar Khan\", \"role\": \"Family Physician\"}\n  ],\n  \"location\": \"123 Main St, City\",\n  \"insurances_accepted\": [\"Medicaid\", \"Blue Cross\", \"UnitedHealthcare\"],\n  \"appointments\": [\n    {\"date\": \"2025-10-01\", \"time\": \"09:00\"},\n    {\"date\": \"2025-10-02\", \"time\": \"13:00\"}\n  ],\n  \"distance_from_user\": \"5 miles\"\n}\n"
+						}
+					]
+				},
+				{
+					"name": "sync clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 or 503\", () => {\r",
+									"  pm.expect([201, 503]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/clinics/sync",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"clinics",
+								"sync"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest pharmacies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.test(\"Contains clinic_id and closest_pharmacies\", () => {\r",
+									"    pm.expect(json).to.have.keys(\"clinic_id\", \"closest_pharmacies\");\r",
+									"  });\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/clinics/1/closest_pharmacies",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"clinics",
+								"1",
+								"closest_pharmacies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"clinic_id\", \"closest_services\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/clinics/1/closest_services",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"clinics",
+								"1",
+								"closest_services"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Contains clinic-related endpoints."
+		},
+		{
+			"name": "Services",
+			"item": [
+				{
+					"name": "Services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"pm.test(\"Response has health_services array\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"health_services\", \"num_pages\");\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/services",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"services"
+							]
+						},
+						"description": "Description: Gets all instances of the health services model offered in the area. Services can be filtered by type, eligibility, cost, etc.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Services",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/services",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"services"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "[\n  {\n    \"id\": 1,\n    \"service_type\": \"Nutrition Counseling\",\n    \"eligibility\": \"All ages\",\n    \"locations\": [\"789 Oak St, City\", \"321 Cedar Ave, City\"],\n    \"cost\": \"Sliding scale $0–$50\",\n    \"delivery_mode\": [\"telehelp\", \"inperson\"],\n    \"distance_from_user\": \"5 miles\"\n  },\n  {\n    \"id\": 2,\n    \"service_type\": \"Prenatal Care\",\n    \"eligibility\": \"Pregnant women\",\n    \"locations\": [\"555 Maple St, City\"],\n    \"cost\": \"Free for Medicaid\",\n    \"delivery_mode\": [\"mobile\", \"inperson\"],\n    \"distance_from_user\": \"10 miles\"\n  }\n]\n"
+						}
+					]
+				},
+				{
+					"name": "Services:id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.include.keys(\"id\", \"facility_name\", \"street_address\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/services/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"services",
+								"1"
+							]
+						},
+						"description": "Description: Gets a specific instance of the health services model.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Services:id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/services/:id",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"services",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n  \"id\": 1,\n  \"service_type\": \"Nutrition Counseling\",\n  \"eligibility\": \"All ages\",\n  \"locations\": [\"789 Oak St, City\", \"321 Cedar Ave, City\"],\n  \"cost\": \"Sliding scale $0–$50\",\n  \"delivery_mode\": [\"telehelp\", \"inperson\"],\n  \"distance_from_user\": \"5 miles\"\n}\n"
+						}
+					]
+				},
+				{
+					"name": "sync services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Sync returns 201 or 500\", () => {\r",
+									"  pm.expect([201, 500]).to.include(pm.response.code);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/services/sync",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"services",
+								"sync"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "sync services",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/services/sync",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"services",
+										"sync"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"message\": \"Imported 32 new health services. yayy!\"\r\n}"
+						}
+					]
+				},
+				{
+					"name": "closest pharmacies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"service_id\", \"closest_pharmacies\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/services/1/closest_pharmacies",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"services",
+								"1",
+								"closest_pharmacies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"service_id\", \"closest_clinics\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/services/1/closest_clinics",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"services",
+								"1",
+								"closest_clinics"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Contains health services-related endpoints."
+		},
+		{
+			"name": "Pharmacies",
+			"item": [
+				{
+					"name": "Pharmacies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has pagination and pharmacies array\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"pharmacies\", \"num_pages\");\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/pharmacies",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"pharmacies"
+							]
+						},
+						"description": "Description: Gets all instances of the pharmacies model in the area that accept various insurance types.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Pharmacies",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/pharmacies",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"pharmacies"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Main Street Pharmacy\",\n    \"address\": \"123 Main St, City\",\n    \"hours\": \"Mon–Fri 9am–6pm\",\n    \"delivery_available\": [\"telehelp\", \"inperson\"],\n    \"insurance_accepted\": [\"Medicare\", \"Blue Cross\", \"Cigna\"],\n    \"distance_from_user\": \"5 miles\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"WellCare Pharmacy\",\n    \"address\": \"456 Maple Ave, City\",\n    \"hours\": \"Mon–Sat 8am–8pm\",\n    \"delivery_available\": [\"mobile\", \"inperson\"],\n    \"insurance_accepted\": [\"Medicaid\", \"UnitedHealthcare\"],\n    \"distance_from_user\": \"10 miles\"\n  }\n]\n"
+						}
+					]
+				},
+				{
+					"name": "Pharmacies:id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.include.keys(\"id\", \"pharmacy_name\", \"pharmacy_address\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/pharmacies/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"pharmacies",
+								"1"
+							]
+						},
+						"description": "Description: Gets a specific instance of the pharmacies model.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Pharmacies:id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/pharmacies/:id",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"pharmacies",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n  \"id\": 1,\n  \"name\": \"Main Street Pharmacy\",\n  \"address\": \"123 Main St, City\",\n  \"hours\": \"Mon–Fri 9am–6pm\",\n  \"delivery_available\": [\"telehelp\", \"inperson\"],\n  \"insurance_accepted\": [\"Medicare\", \"Blue Cross\", \"Cigna\"],\n  \"distance_from_user\": \"5 miles\"\n}\n"
+						}
+					]
+				},
+				{
+					"name": "sync",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Sync request returns 201 or 500\", () => {\r",
+									"  pm.expect([201, 500]).to.include(pm.response.code);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/pharmacies/sync",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"pharmacies",
+								"sync"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"pharmacy_id\", \"closest_clinics\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/pharmacies/1/closest_clinics",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"pharmacies",
+								"1",
+								"closest_clinics"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"pharmacy_id\", \"closest_services\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/pharmacies/1/closest_services",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"pharmacies",
+								"1",
+								"closest_services"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Contains pharmacy-related endpoints."
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "basePath",
+			"value": ""
+		},
+		{
+			"key": "version",
+			"value": "",
+			"type": "default"
+		}
+	]
+}

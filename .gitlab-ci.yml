@@ -1,6 +1,18 @@
 stages:
+  - test
   - build
   - deploy
+
+# run postman tests
+api-test:
+  stage: test
+  image: node:20-alpine
+  script:
+    - npm install -g newman
+    - newman run MyHealthMatters.postman_collection.json
+  only:
+    - main
+  allow_failure: false  # fail the pipeline if tests fail
 
 build-job:
   stage: build
@@ -28,6 +40,7 @@ deploy-web:
   needs:
     - job: build-job
       artifacts: true
+    - job: api-test      # ensures tests pass before deployment
   script:
     - aws --version
     - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
