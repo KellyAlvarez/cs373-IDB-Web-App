@@ -20,7 +20,7 @@ def wait_for_selenium(url, timeout=30):
     while time.time() - start < timeout:
         try:
             r = requests.get(url)
-            if r.status_code in [200, 404]:  # Grid may return 404 for root URL
+            if r.status_code in [200, 404]:  
                 return
         except requests.exceptions.RequestException:
             pass
@@ -43,7 +43,6 @@ def driver():
     yield driver
     driver.quit()
 
-# 1. Check homepage loads
 def test_homepage_loads(driver):
     driver.get(FRONTEND_URL)
     assert "myapp" in driver.title.lower()
@@ -53,7 +52,6 @@ def test_about_page_loads(driver):
     headings = driver.find_elements(By.TAG_NAME, "h1")
     assert headings and "connecting families to affordable healthcare" in headings[0].text.lower()
 
-# 9. Check multiple links exist on homepage
 def test_home_links(driver):
     driver.get(FRONTEND_URL)
     links = driver.find_elements(By.TAG_NAME, "a")
@@ -67,18 +65,16 @@ def test_about_team_section(driver):
 def test_navigation_links(driver):
     driver.get(FRONTEND_URL)
 
-    # wait for navbar
     WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.TAG_NAME, "nav"))
     )
 
-    # try to expand mobile menu if hamburger exists
     try:
         toggle = driver.find_element(By.CSS_SELECTOR, ".navbar-toggler")
         if toggle.is_displayed():
             toggle.click()
     except:
-        pass  # no hamburger, menu already visible
+        pass  
 
     nav_links = {
         "Home": "/",
@@ -103,7 +99,6 @@ def test_clinics_pagination(driver):
         EC.presence_of_element_located((By.CSS_SELECTOR, ".pagination"))
     )
 
-    # look for the "next" button inside pagination
     next_buttons = driver.find_elements(By.CSS_SELECTOR, ".pagination-next")
 
     if next_buttons:
@@ -112,7 +107,6 @@ def test_clinics_pagination(driver):
         assert next_btn.is_displayed(), "Next button is not visible"
         assert next_btn.is_enabled(), "Next button is disabled"
     else:
-        # if no button exists, just pass — pagination not needed
         assert True
 
 
@@ -177,4 +171,4 @@ def test_services_page_loads(driver):
             EC.invisibility_of_element_located((By.XPATH, "//p[contains(text(),'Loading')]"))
         )
     except:
-        pass  # if it never shows or already gone, fine
+        pass  
