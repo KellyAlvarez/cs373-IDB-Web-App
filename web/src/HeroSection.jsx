@@ -18,9 +18,12 @@ export function HeroSection() {
                             No insurance? No problem. We're here to help you find the care you deserve.
                         </p>
                         
-                        <div className="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-3 mb-3">
+                        <div className="d-flex justify-content-center align-items-center mb-3 gap-2">
                             <Button href="#overview" variant="light" size="lg" className="px-4">
                                 Start Now
+                            </Button>
+                            <Button href="#fdl" variant="light" size="lg" className="px-4">
+                                Poverty Line
                             </Button>
                         </div>
                         
