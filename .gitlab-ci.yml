@@ -64,10 +64,10 @@ build-backend:
   only:
     - main
   script:
+    - apt-get update && apt-get install -y zip
     - cd backend
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    # Ensure Elastic Beanstalk sees only needed files
     - zip -r ../backend-deploy.zip . -x "*.git*" "__pycache__/*" "*.pytest_cache/*"
   artifacts:
     when: on_success
