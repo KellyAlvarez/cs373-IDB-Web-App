@@ -5,7 +5,7 @@
 		"description": "MyHealthMatters API — public endpoints for clinics, health services, and pharmacies.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "48828157",
-		"_collection_link": "https://myhealthmatters.postman.co/workspace/MyHealthMatters-Workspace~6897a69a-afd2-4d32-88d0-a719c6f7a05f/collection/37184496-747a9340-c37d-43d3-bdf2-5bb8fdf71f91?action=share&source=collection_link&creator=48828157"
+		"_collection_link": "https://myhealthmatters.postman.co/workspace/6897a69a-afd2-4d32-88d0-a719c6f7a05f/collection/37184496-747a9340-c37d-43d3-bdf2-5bb8fdf71f91?action=share&source=collection_link&creator=48828157"
 	},
 	"item": [
 		{
@@ -39,12 +39,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/clinics",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/clinics",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"clinics"
@@ -59,11 +57,14 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{basePath}}/clinics",
+									"raw": "http://localhost:8080/api/clinics",
+									"protocol": "http",
 									"host": [
-										"{{basePath}}"
+										"localhost"
 									],
+									"port": "8080",
 									"path": [
+										"api",
 										"clinics"
 									]
 								}
@@ -77,7 +78,7 @@
 									"path": ""
 								}
 							],
-							"body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Downtown Free Clinic\",\n    \"hours_open\": \"Mon–Fri 8am–6pm\",\n    \"faculty\": [\n      {\"name\": \"Dr. Sarah Lin\", \"role\": \"Medical Director\"},\n      {\"name\": \"Dr. Omar Khan\", \"role\": \"Family Physician\"}\n    ],\n    \"location\": \"123 Main St, City\",\n    \"insurances_accepted\": [\"Medicaid\", \"Blue Cross\", \"UnitedHealthcare\"],\n    \"appointments\": [\n      {\"date\": \"2025-10-01\", \"time\": \"09:00\"},\n      {\"date\": \"2025-10-02\", \"time\": \"13:00\"}\n    ],\n    \"distance_from_user\": \"5 miles\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Community Wellness Clinic\",\n    \"hours_open\": \"Mon–Sat 9am–5pm\",\n    \"faculty\": [\n      {\"name\": \"Dr. Miguel Santos\", \"role\": \"Owner\"},\n      {\"name\": \"Dr. Emily Zhu\", \"role\": \"Mental Health Specialist\"}\n    ],\n    \"location\": \"456 Elm St, City\",\n    \"insurances_accepted\": [\"Medicare\", \"Aetna\"],\n    \"appointments\": [\n      {\"date\": \"2025-10-03\", \"time\": \"10:30\"},\n      {\"date\": \"2025-10-04\", \"time\": \"15:00\"}\n    ],\n    \"distance_from_user\": \"10 miles\"\n  }\n]\n"
+							"body": "{\n    \"clinics\": [\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"HIV/STD\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78752\",\n            \"id\": 1,\n            \"name\": \"AIDS Services of Austin - Moody Medical Clinic\"\n        },\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"Private\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78750\",\n            \"id\": 2,\n            \"name\": \"Austin Regional Clinic - Anderson Mill\"\n        }\n    ],\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2\n}"
 						}
 					]
 				},
@@ -110,16 +111,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/clinics/1",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/clinics/<int:clinic_id>",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"clinics",
-								"1"
+								"<int:clinic_id>"
 							]
 						},
 						"description": "Description: Get a specific instance of the clinics model.\n\nParams:"
@@ -131,19 +130,16 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{basePath}}/clinics/:id",
+									"raw": "http://localhost:8080/api/clinics/1",
+									"protocol": "http",
 									"host": [
-										"{{basePath}}"
+										"localhost"
 									],
+									"port": "8080",
 									"path": [
+										"api",
 										"clinics",
-										":id"
-									],
-									"variable": [
-										{
-											"key": "id",
-											"value": ""
-										}
+										"1"
 									]
 								}
 							},
@@ -156,7 +152,7 @@
 									"path": ""
 								}
 							],
-							"body": "{\n  \"id\": 1,\n  \"name\": \"Downtown Free Clinic\",\n  \"hours_open\": \"Mon–Fri 8am–6pm\",\n  \"faculty\": [\n    {\"name\": \"Dr. Sarah Lin\", \"role\": \"Medical Director\"},\n    {\"name\": \"Dr. Omar Khan\", \"role\": \"Family Physician\"}\n  ],\n  \"location\": \"123 Main St, City\",\n  \"insurances_accepted\": [\"Medicaid\", \"Blue Cross\", \"UnitedHealthcare\"],\n  \"appointments\": [\n    {\"date\": \"2025-10-01\", \"time\": \"09:00\"},\n    {\"date\": \"2025-10-02\", \"time\": \"13:00\"}\n  ],\n  \"distance_from_user\": \"5 miles\"\n}\n"
+							"body": "{\n    \"city\": \"AUSTIN\",\n    \"id\": 1,\n    \"name\": \"AIDS Services of Austin - Moody Medical Clinic\",\n    \"state\": \"TX\"\n}"
 						}
 					]
 				},
@@ -183,12 +179,10 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/clinics/sync",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/clinics/sync",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"clinics",
@@ -196,7 +190,38 @@
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "sync clinics",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/clinics/sync",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"clinics",
+										"sync"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"message\": \"yayy!\"\r\n}"
+						}
+					]
 				},
 				{
 					"name": "closest pharmacies",
@@ -227,16 +252,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/clinics/1/closest_pharmacies",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/clinics/<int:clinic_id>/closest_pharmacies",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"clinics",
-								"1",
+								"<int:clinic_id>",
 								"closest_pharmacies"
 							]
 						}
@@ -270,16 +293,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/clinics/1/closest_services",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/clinics/<int:clinic_id>/closest_services",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"clinics",
-								"1",
+								"<int:clinic_id>",
 								"closest_services"
 							]
 						}
@@ -318,12 +339,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/services",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/services",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"services"
@@ -338,11 +357,14 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{basePath}}/services",
+									"raw": "http://localhost:8080/api/services",
+									"protocol": "http",
 									"host": [
-										"{{basePath}}"
+										"localhost"
 									],
+									"port": "8080",
 									"path": [
+										"api",
 										"services"
 									]
 								}
@@ -356,7 +378,7 @@
 									"path": ""
 								}
 							],
-							"body": "[\n  {\n    \"id\": 1,\n    \"service_type\": \"Nutrition Counseling\",\n    \"eligibility\": \"All ages\",\n    \"locations\": [\"789 Oak St, City\", \"321 Cedar Ave, City\"],\n    \"cost\": \"Sliding scale $0–$50\",\n    \"delivery_mode\": [\"telehelp\", \"inperson\"],\n    \"distance_from_user\": \"5 miles\"\n  },\n  {\n    \"id\": 2,\n    \"service_type\": \"Prenatal Care\",\n    \"eligibility\": \"Pregnant women\",\n    \"locations\": [\"555 Maple St, City\"],\n    \"cost\": \"Free for Medicaid\",\n    \"delivery_mode\": [\"mobile\", \"inperson\"],\n    \"distance_from_user\": \"10 miles\"\n  }\n]\n"
+							"body": "{\n    \"health_services\": [\n        {\n            \"hours\": \"Monday 7:30am to 7pm, closed 12 noon to 1pm; Tuesday and Friday closed; Wednesday and Thursday 7:30 am to 4:30 pm, closed 12 noon to 12:30 pm (closed second Wednesday of each month); Second Saturday of each month 8am to 12 noon\",\n            \"id\": 1,\n            \"name\": \"Bastrop WIC Clinic\",\n            \"phone_number\": \"512-972-4942\",\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.10646853400044\\\", \\\"longitude\\\": \\\"-97.33211573399967\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"443 Texas Highway 71\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Bastrop\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78602\\\\\\\"}\\\"}\",\n            \"website\": \"No website available\",\n            \"zip_code\": \"78602\"\n        },\n        {\n            \"hours\": \"Monday to Thursday 8am to 6pm; Friday 8am to 12noon\",\n            \"id\": 2,\n            \"name\": \"Blackland Neighborhood Center\",\n            \"phone_number\": \"512-972-5790\",\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.280750365000472\\\", \\\"longitude\\\": \\\"-97.72245940699969\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"2005 Salina St\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78722\\\\\\\"}\\\"}\",\n            \"website\": \"No website available\",\n            \"zip_code\": \"78722\"\n        }\n    ],\n    \"num_pages\": 1,\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2\n}"
 						}
 					]
 				},
@@ -387,16 +409,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/services/1",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/services/<int:clinic_id>",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"services",
-								"1"
+								"<int:clinic_id>"
 							]
 						},
 						"description": "Description: Gets a specific instance of the health services model.\n\nParams:"
@@ -408,19 +428,16 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{basePath}}/services/:id",
+									"raw": "http://localhost:8080/api/services/1",
+									"protocol": "http",
 									"host": [
-										"{{basePath}}"
+										"localhost"
 									],
+									"port": "8080",
 									"path": [
+										"api",
 										"services",
-										":id"
-									],
-									"variable": [
-										{
-											"key": "id",
-											"value": ""
-										}
+										"1"
 									]
 								}
 							},
@@ -433,7 +450,7 @@
 									"path": ""
 								}
 							],
-							"body": "{\n  \"id\": 1,\n  \"service_type\": \"Nutrition Counseling\",\n  \"eligibility\": \"All ages\",\n  \"locations\": [\"789 Oak St, City\", \"321 Cedar Ave, City\"],\n  \"cost\": \"Sliding scale $0–$50\",\n  \"delivery_mode\": [\"telehelp\", \"inperson\"],\n  \"distance_from_user\": \"5 miles\"\n}\n"
+							"body": "{\n    \"facility_name\": \"Bastrop WIC Clinic\",\n    \"hours\": \"Monday 7:30am to 7pm, closed 12 noon to 1pm; Tuesday and Friday closed; Wednesday and Thursday 7:30 am to 4:30 pm, closed 12 noon to 12:30 pm (closed second Wednesday of each month); Second Saturday of each month 8am to 12 noon\",\n    \"id\": 1,\n    \"phone_number\": \"512-972-4942\",\n    \"street_address\": \"{\\\"latitude\\\": \\\"30.10646853400044\\\", \\\"longitude\\\": \\\"-97.33211573399967\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"443 Texas Highway 71\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Bastrop\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78602\\\\\\\"}\\\"}\",\n    \"website\": \"No website available\",\n    \"zip_code\": \"78602\"\n}"
 						}
 					]
 				},
@@ -468,12 +485,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/api/services/sync",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/services/sync",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"services",
@@ -540,12 +555,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/services/1/closest_pharmacies",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/services/1/closest_pharmacies",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"services",
@@ -583,12 +596,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/services/1/closest_clinics",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/services/1/closest_clinics",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"services",
@@ -632,12 +643,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/pharmacies",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/pharmacies",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"pharmacies"
@@ -652,11 +661,14 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{basePath}}/pharmacies",
+									"raw": "http://localhost:8080/api/pharmacies",
+									"protocol": "http",
 									"host": [
-										"{{basePath}}"
+										"localhost"
 									],
+									"port": "8080",
 									"path": [
+										"api",
 										"pharmacies"
 									]
 								}
@@ -670,7 +682,7 @@
 									"path": ""
 								}
 							],
-							"body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Main Street Pharmacy\",\n    \"address\": \"123 Main St, City\",\n    \"hours\": \"Mon–Fri 9am–6pm\",\n    \"delivery_available\": [\"telehelp\", \"inperson\"],\n    \"insurance_accepted\": [\"Medicare\", \"Blue Cross\", \"Cigna\"],\n    \"distance_from_user\": \"5 miles\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"WellCare Pharmacy\",\n    \"address\": \"456 Maple Ave, City\",\n    \"hours\": \"Mon–Sat 8am–8pm\",\n    \"delivery_available\": [\"mobile\", \"inperson\"],\n    \"insurance_accepted\": [\"Medicaid\", \"UnitedHealthcare\"],\n    \"distance_from_user\": \"10 miles\"\n  }\n]\n"
+							"body": "{\n    \"num_pages\": 1,\n    \"page\": 1,\n    \"page_size\": 20,\n    \"pharmacies\": [\n        {\n            \"id\": 1,\n            \"name\": \"WALGREENS #06145\",\n            \"pharmacy_address\": \"3312 E 29th St\",\n            \"pharmacy_county\": \"021 - \",\n            \"pharmacy_delivers\": \"No\",\n            \"pharmacy_medicaid\": \"Yes\",\n            \"pharmacy_phone_number\": \"9797769128\",\n            \"pharmacy_zip\": \"77802-2730\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"WALMART PHARMACY 10-0407\",\n            \"pharmacy_address\": \"1400 LOWES BLVD\",\n            \"pharmacy_county\": \"014 - \",\n            \"pharmacy_delivers\": \"No\",\n            \"pharmacy_medicaid\": \"Yes\",\n            \"pharmacy_phone_number\": \"2545264433\",\n            \"pharmacy_zip\": \"76542-5201\"\n        }\n    ],\n    \"total\": 2\n}"
 						}
 					]
 				},
@@ -701,16 +713,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/pharmacies/1",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/pharmacies/<int:clinic_id>",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"pharmacies",
-								"1"
+								"<int:clinic_id>"
 							]
 						},
 						"description": "Description: Gets a specific instance of the pharmacies model.\n\nParams:"
@@ -722,19 +732,16 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{basePath}}/pharmacies/:id",
+									"raw": "http://localhost:8080/api/pharmacies/1",
+									"protocol": "http",
 									"host": [
-										"{{basePath}}"
+										"localhost"
 									],
+									"port": "8080",
 									"path": [
+										"api",
 										"pharmacies",
-										":id"
-									],
-									"variable": [
-										{
-											"key": "id",
-											"value": ""
-										}
+										"1"
 									]
 								}
 							},
@@ -747,7 +754,7 @@
 									"path": ""
 								}
 							],
-							"body": "{\n  \"id\": 1,\n  \"name\": \"Main Street Pharmacy\",\n  \"address\": \"123 Main St, City\",\n  \"hours\": \"Mon–Fri 9am–6pm\",\n  \"delivery_available\": [\"telehelp\", \"inperson\"],\n  \"insurance_accepted\": [\"Medicare\", \"Blue Cross\", \"Cigna\"],\n  \"distance_from_user\": \"5 miles\"\n}\n"
+							"body": "{\n    \"id\": 1,\n    \"pharmacy_address\": \"3312 E 29th St\",\n    \"pharmacy_county\": \"021 - \",\n    \"pharmacy_delivers\": \"No\",\n    \"pharmacy_medicaid\": \"Yes\",\n    \"pharmacy_name\": \"WALGREENS #06145\",\n    \"pharmacy_phone_number\": \"9797769128\",\n    \"pharmacy_zip\": \"77802-2730\"\n}"
 						}
 					]
 				},
@@ -773,12 +780,10 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/pharmacies/sync",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/pharmacies/sync",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"pharmacies",
@@ -786,7 +791,38 @@
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "sync",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/pharmacies/sync",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"pharmacies",
+										"sync"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"message\": \"Imported 50 new pharmacies, updated 340 existing pharmacies. yayy!\"\r\n}"
+						}
+					]
 				},
 				{
 					"name": "closest clinics",
@@ -815,12 +851,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/pharmacies/1/closest_clinics",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/pharmacies/1/closest_clinics",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"pharmacies",
@@ -858,12 +892,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/pharmacies/1/closest_services",
-							"protocol": "http",
+							"raw": "{{basePath}}/api/pharmacies/1/closest_services",
 							"host": [
-								"localhost"
+								"{{basePath}}"
 							],
-							"port": "8080",
 							"path": [
 								"api",
 								"pharmacies",
