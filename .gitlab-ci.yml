@@ -44,7 +44,7 @@ api-test:
 
     # 2️. wait for backend API to be ready
     - echo "Waiting for API to start on port 8080..."
-    - wait4ports tcp://localhost:8080 -t 90 || (echo "API didn't start in time!" && docker compose logs api && exit 1)
+    - wait4ports -t 90 tcp://localhost:8080 || (echo "API didn't start in time!" && docker compose logs api && exit 1)
     - cd ..
 
     # 3️. install newman and run postman tests
