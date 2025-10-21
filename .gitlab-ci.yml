@@ -20,8 +20,10 @@ frontend-tests:
     when: always
     reports:
       junit: web/junit-report.xml
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
   allow_failure: false
 
 # run postman tests
@@ -52,8 +54,10 @@ api-test:
     # 4️. stop containers
     - cd backend
     - docker compose down
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
   allow_failure: false  # fail the pipeline if tests fail
 
 # unit tests (selenium)
@@ -62,8 +66,10 @@ frontend-acceptance-tests:
   image: docker:24.0.2  # Docker CLI in GitLab
   services:
     - docker:24.0.2-dind  # Docker-in-Docker for container support
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
