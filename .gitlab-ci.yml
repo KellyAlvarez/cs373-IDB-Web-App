@@ -87,14 +87,18 @@ deploy-backend:
       --version-label "build-$CI_PIPELINE_ID"
       --source-bundle S3Bucket="$EB_BUCKET",S3Key="backend-deploy-$CI_PIPELINE_ID.zip"
 
+    - echo "Waiting for EB to register the new version..."
+    - sleep 15
+
     - >
       aws elasticbeanstalk update-environment
       --environment-name "$EB_ENV"
       --version-label "build-$CI_PIPELINE_ID"
 
-    - aws elasticbeanstalk describe-environments \
-        --application-name "$EB_APP" \
-        --query 'Environments[0].VersionLabel'
+    - >
+      aws elasticbeanstalk describe-environments
+      --application-name "$EB_APP"
+      --query "Environments[0].VersionLabel"
   only:
     - main
   environment:
