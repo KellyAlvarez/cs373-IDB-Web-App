@@ -13,6 +13,8 @@ export function ClinicInstance1() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [fullAddress, setFullAddress] = useState('');
+    const [mapUrl, setMapUrl] = useState('');
+    const [streetUrl, setStreetUrl] = useState(''); 
 
     const serviceLink = "/services";
     const pharmacyLink = "/pharmacies";
@@ -21,11 +23,11 @@ export function ClinicInstance1() {
     useEffect(() => {
         const fetchClinic = async () => {
             try {
-                const res = await fetch(`http://www.myhealthmatters.me/api/clinics/${id}`);
+                const res = await fetch(`https://www.myhealthmatters.me/api/clinics/${id}`);
                 if (!res.ok) throw new Error("Failed to fetch clinic");
-                const res1 = await fetch(`http://www.myhealthmatters.me/api/clinics/${id}/closest_services`);
+                const res1 = await fetch(`https://www.myhealthmatters.me/api/clinics/${id}/closest_services`);
                 if (!res1.ok) throw new Error("Failed to fetch services");
-                const res2 = await fetch(`http://www.myhealthmatters.me/api/clinics/${id}/closest_pharmacies`);
+                const res2 = await fetch(`https://www.myhealthmatters.me/api/clinics/${id}/closest_pharmacies`);
                 if (!res2.ok) throw new Error("Failed to fetch pharmacies");
                 
                 const data = await res.json();
@@ -43,7 +45,13 @@ export function ClinicInstance1() {
                 setClinic(data);
                 
                 if (data.address) {
-                    setFullAddress(data.address);
+                    const mapRes = await fetch(`https://www.myhealthmatters.me/api/extapi/?address=${encodeURIComponent(data.address)}`);
+                    const streetRes = await fetch(`https://www.myhealthmatters.me/api/extapi/street?address=${encodeURIComponent(data.address)}`);
+                    const mapData = await mapRes.json();
+                    const streetData = await streetRes.json();
+
+                    setMapSrc(mapData.src);
+                    setStreetSrc(streetData.src);
                 }
             } catch (err) {
                 console.error("Error fetching clinic:", err);
@@ -62,8 +70,8 @@ export function ClinicInstance1() {
     if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
     if (!clinic) return <div className="text-center mt-5">Clinic not found</div>;
 
-    const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
-    const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
+    // const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
+    // const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
     return (
         <>
@@ -108,7 +116,7 @@ export function ClinicInstance1() {
                                                     loading="lazy"
                                                     allowFullScreen
                                                     referrerPolicy="no-referrer-when-downgrade"
-                                                    src={mapEmbedUrl}
+                                                    src={mapUrl}
                                                     title={`Map of ${clinic.name}`}
                                                 />
                                             </Card.Body>
@@ -121,7 +129,7 @@ export function ClinicInstance1() {
                                             </Card.Header>
                                             <Card.Body className="p-0">
                                                 <img
-                                                    src={streetViewUrl}
+                                                    src={streetUrl}
                                                     alt={`Street view of ${clinic.name}`}
                                                     style={{ width: '100%', height: '400px', objectFit: 'cover' }}
                                                 />

@@ -27,7 +27,7 @@ export default function PharmaciesPage() {
   useEffect(() => {
     async function fetchPharmacies() {
       try {
-        const response = await axios.get(`http://www.myhealthmatters.me/api/pharmacies?page=${page}`);
+        const response = await axios.get(`https://www.myhealthmatters.me/api/pharmacies?page=${page}`);
         setPharmacies(response.data.pharmacies || []);
         setNumpages(response.data.num_pages)
         console.log(response)

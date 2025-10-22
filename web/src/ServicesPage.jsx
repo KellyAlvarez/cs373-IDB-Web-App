@@ -61,7 +61,7 @@ export default function ServicesPage() {
     useEffect(() => {
         async function fetchServices() {
             try {
-                const response = await axios.get(`http://www.myhealthmatters.me/api/services?page=${page}`);
+                const response = await axios.get(`https://www.myhealthmatters.me/api/services?page=${page}`);
                 setServices(response.data.health_services || []);
                 setNumpages(response.data.num_pages)
                 console.log(response)

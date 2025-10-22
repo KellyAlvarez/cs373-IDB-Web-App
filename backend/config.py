@@ -13,3 +13,5 @@ class Config:
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret")
+
+    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
