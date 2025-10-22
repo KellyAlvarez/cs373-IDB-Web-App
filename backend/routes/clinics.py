@@ -8,6 +8,9 @@ from models import Base, Clinic, Pharmacy, HealthService
 from scraping_script import scrap_clinic_data
 from closest_functions import find_closest_entities
 
+from scraping_script import scrap_clinic_data
+
+
 clinics_bp = Blueprint("clinics", __name__)
 
 app = current_app
@@ -60,18 +63,24 @@ def get_clinic_with_id(clinic_id):
         return jsonify({"error": "database unavailable"}), 503
 
     try:
-        clinic = session.query(Clinic).filter(Clinic.id == clinic_id).first()
+        c = session.query(Clinic).filter(Clinic.id == clinic_id).first()
     except SQLAlchemyError as exc:
         app.logger.error("Error querying clinics: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
     
-    if clinic is None:
+    if c is None:
         app.logger.error("Clinic not found") 
         return jsonify({"error": "clinic not found"}), 404
     else:
-        return jsonify(
-        {"id": clinic.id, "name": clinic.name, "city": clinic.city, "state": clinic.state}
-        )
+        return jsonify({
+                "id": c.id,
+                "name": c.name,
+                "address": c.address,
+                "clinic_city": c.city,
+                "clinic_state": c.state,
+                "clinic_zip": c.zip,
+                "clinic_license_type": c.license_type,
+            })
     
 @clinics_bp.get("/<int:clinic_id>/closest_pharmacies")
 def get_top_pharmacies(clinic_id):
@@ -83,14 +92,23 @@ def get_top_pharmacies(clinic_id):
     clinic = session.query(Clinic).filter(Clinic.id == clinic_id).first()
     if clinic is None:
         return jsonify({"error": "clinic not found"}), 404
+    
 
     try:
         closest_ids = find_closest_entities(app, clinic, session, Pharmacy, "address", "closest_pharmacies", "pharmacy_address")
     except SQLAlchemyError as exc:
         app.logger.error("Error querying pharmacies: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
+    
+    closest_ids_with_name = dict()
+    
+    for id in closest_ids:
+        service = session.get(Pharmacy, id)
+        if not service:
+            return jsonify({"error": "Service not found"}), 404
+        closest_ids_with_name[service.pharmacy_name] = id
 
-    return jsonify({"clinic_id": clinic.id, "closest_pharmacies": closest_ids})
+    return jsonify({"clinic_id": clinic.id, "closest_pharmacies": closest_ids_with_name})
 
 
 
@@ -110,8 +128,17 @@ def get_top_services(clinic_id):
     except SQLAlchemyError as exc:
         app.logger.error("Error querying services: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
+    
+    closest_ids_with_name = dict()
+    
+    for id in closest_ids:
+        service = session.get(HealthService, id)
+        if not service:
+            return jsonify({"error": "Service not found"}), 404
+        closest_ids_with_name[service.facility_name] = id
+    
 
-    return jsonify({"clinic_id": clinic.id, "closest_services": closest_ids})
+    return jsonify({"clinic_id": clinic.id, "closest_services": closest_ids_with_name})
     
 
 

@@ -1,0 +1,19 @@
+.federal-section {
+  background: linear-gradient(135deg, #0d6efd, #4e7df5);
+  min-height: calc(100vh - 56px); /* full viewport minus navbar */
+  color: white; 
+  /* Optional: To remove any default margins/paddings that might prevent full width */
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  /* Optional: To prevent horizontal scrollbar if content is wider than viewport */
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical centering */
+}
+
+.hero-title {
+  font-size: 2.75rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}

@@ -4,6 +4,7 @@ import './Home.css';
 import NavigationBar from './NavigationBar';
 import { HeroSection } from './HeroSection';
 import { Overview } from './Overview';
+import FederalPovertyLine from './FederalPovertyLine';
 
 
 function Home() {
@@ -12,6 +13,7 @@ function Home() {
        <NavigationBar></NavigationBar>
        <HeroSection></HeroSection>
        <Overview></Overview>
+       <FederalPovertyLine></FederalPovertyLine>
     </>
   );
 }

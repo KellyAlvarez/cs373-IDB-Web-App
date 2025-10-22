@@ -1,36 +1,69 @@
-import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, ListGroup, Spinner } from 'react-bootstrap';
 import './ClinicInstance1.css';
-import clinicjson from "../clinics.sample.json";
 import NavigationBar from '../NavigationBar';
-import { useParams } from 'react-router-dom';
-import { useNavigate } from "react-router-dom";
-
+import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 
 export function ClinicInstance1() {
-
-    // routing stuff
+    const API_KEY = "";
     const navigate = useNavigate();
-    const handleClick = (path) => {
-        navigate(path);
-    };
-    const serviceLink = "/services"
-    const pharmacyLink = "/pharmacies"
+    const { id } = useParams();
+
+    const [clinic, setClinic] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [fullAddress, setFullAddress] = useState('');
+
+    const serviceLink = "/services";
+    const pharmacyLink = "/pharmacies";
+    const clinicsLink = "/clinics";
+
+    useEffect(() => {
+        const fetchClinic = async () => {
+            try {
+                const res = await fetch(`http://localhost:8080/api/clinics/${id}`);
+                if (!res.ok) throw new Error("Failed to fetch clinic");
+                const res1 = await fetch(`http://localhost:8080/api/clinics/${id}/closest_services`);
+                if (!res1.ok) throw new Error("Failed to fetch services");
+                const res2 = await fetch(`http://localhost:8080/api/clinics/${id}/closest_pharmacies`);
+                if (!res2.ok) throw new Error("Failed to fetch pharmacies");
+                
+                const data = await res.json();
+                const data1 = await res1.json();
+                const data2 = await res2.json();
+
+                data.connectedServices = data1.closest_services
+                    ? Object.entries(data1.closest_services).map(([name, id]) => ({ name, id }))
+                    : [];
+
+                data.connectedPharmacies = data2.closest_pharmacies
+                    ? Object.entries(data2.closest_pharmacies).map(([name, id]) => ({ name, id }))
+                    : [];
+
+                setClinic(data);
+                
+                if (data.address) {
+                    setFullAddress(data.address);
+                }
+            } catch (err) {
+                console.error("Error fetching clinic:", err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchClinic();
+    }, [id]);
 
     const handleViewService = (id) => navigate(`/service/${id}`);
     const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
 
-    // clinic json info
-    const { id } = useParams()
-    const clinicData = clinicjson[id];
-    if (!clinicData) { // handle invalid id
-        return <div>Clinic not found</div>;
-    }
+    if (loading) return <div className="text-center mt-5"><Spinner animation="border" /></div>;
+    if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
+    if (!clinic) return <div className="text-center mt-5">Clinic not found</div>;
 
-    // temp clinic info
-    const clinic = {
-        ...clinicData,
-    };
-
+    const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
+    const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
     return (
         <>
@@ -38,170 +71,113 @@ export function ClinicInstance1() {
             <div className="clinic-instance">
                 <Container className="mt-4">
                     <Row className="g-4">
-                        {/* Main Information */}
                         <Col lg={8}>
                             <Card className="mb-4">
-                                <Carousel interval={4000} pause="hover">
-                                    {clinic.images.map((imgUrl, index) => (
-                                        <Carousel.Item key={index}>
-                                            <img
-                                                className="w-100 clinic-image"
-                                                src={imgUrl}
-                                                alt={`Slide ${index + 1}`}
-                                            />
-                                        </Carousel.Item>
-                                    ))}
-                                </Carousel>
                                 <Card.Body>
-                                    <Card.Title as="h2" className="clinic-title">{clinic.name}</Card.Title>
+                                    <Card.Title as="h2" className="mb-4">{clinic.name}</Card.Title>
 
-                                    <h5>Location</h5>
+                                    <h5>Address</h5>
                                     <p className="text-muted">{clinic.address}</p>
 
-                                    <h5>Hours</h5>
-                                    <p className="text-muted">{clinic.hours}</p>
+                                    <h5>City</h5>
+                                    <p className="text-muted">{clinic.clinic_city}</p>
 
-                                    <h5>Faculty</h5>
-                                    <p className="text-muted">{clinic.faculty.join(', ')}</p>
+                                    <h5>State</h5>
+                                    <p className="text-muted">{clinic.clinic_state}</p>
 
-                                    <h5>Insurance Accepted</h5>
-                                    <p className="text-muted">{clinic.insurancesAccepted.join(', ')}</p>
+                                    <h5>Zip</h5>
+                                    <p className="text-muted">{clinic.clinic_zip}</p>
 
-                                    <h5>Appointments</h5>
-                                    <p className="text-muted">{clinic.appointments}</p>
-
-                                    <h5>Contact</h5>
-                                    <p className="text-muted">{clinic.contactInfo}</p>
-
-                                    <h5>Specialties</h5>
-                                    <p className="text-muted">{clinic.specialties.join(', ')}</p>
+                                    <h5>License Type</h5>
+                                    <p className="text-muted">{clinic.clinic_license_type}</p>
                                 </Card.Body>
                             </Card>
 
-                            {/* Faculty Image */}
-                            <Card className="mb-4">
-                                <Card.Header>
-                                    <h5 className="mb-0">Medical Staff</h5>
-                                </Card.Header>
-                                <Card.Body>
-                                    <Row className="align-items-center">
-                                        <Col md={4}>
-                                            <img
-                                                src={clinic.facultyImage}
-                                                className="faculty-image"
-                                                alt="Medical Staff"
-                                            />
-                                        </Col>
-                                        <Col md={8}>
-                                            <p><strong>Our experienced medical team:</strong></p>
-                                            <p>{clinic.faculty.join(", ")}</p>
-                                        </Col>
-                                    </Row>
-                                </Card.Body>
-                            </Card>
-
-                            {/* Map */}
-                            <Card>
-                                <Card.Header>
-                                    <h5 className="mb-0">Location Map</h5>
-                                </Card.Header>
-                                <Card.Body className="p-0">
-                                    <div className="map-container">
-                                        <iframe
-                                            src={clinic.mapUrl}
-                                            width="100%"
-                                            height="300"
-                                            style={{ border: 0 }}
-                                            allowFullScreen=""
-                                            loading="lazy"
-                                            referrerPolicy="no-referrer-when-downgrade"
-                                            title={`Map location of ${clinic.name}`}
-                                        />
-                                    </div>
-                                </Card.Body>
-                            </Card>
+                            {fullAddress && (
+                                <Row className="g-3">
+                                    <Col md={6}>
+                                        <Card>
+                                            <Card.Header>
+                                                <h5 className="mb-0">Location Map</h5>
+                                            </Card.Header>
+                                            <Card.Body className="p-0">
+                                                <iframe
+                                                    width="100%"
+                                                    height="400"
+                                                    style={{ border: 0 }}
+                                                    loading="lazy"
+                                                    allowFullScreen
+                                                    referrerPolicy="no-referrer-when-downgrade"
+                                                    src={mapEmbedUrl}
+                                                    title={`Map of ${clinic.name}`}
+                                                />
+                                            </Card.Body>
+                                        </Card>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Card>
+                                            <Card.Header>
+                                                <h5 className="mb-0">Street View</h5>
+                                            </Card.Header>
+                                            <Card.Body className="p-0">
+                                                <img
+                                                    src={streetViewUrl}
+                                                    alt={`Street view of ${clinic.name}`}
+                                                    style={{ width: '100%', height: '400px', objectFit: 'cover' }}
+                                                />
+                                            </Card.Body>
+                                        </Card>
+                                    </Col>
+                                </Row>
+                            )}
                         </Col>
 
-                        {/* Connected Services & Pharmacies */}
                         <Col lg={4}>
-                            {/* Connected Health Services */}
-                            <Card className="mb-4">
-                                <Card.Header className="services-header">
-                                    <h5 className="mb-0">Related Health Services</h5>
+                            <Card className="mb-3">
+                                <Card.Header>
+                                    <h5 className="mb-0">Related Services</h5>
                                 </Card.Header>
                                 <ListGroup variant="flush">
                                     {clinic.connectedServices.map((service, index) => (
-                                        <ListGroup.Item key={index} className="justify-content-between align-items-center">
+                                        <ListGroup.Item
+                                            key={index}
+                                            className="d-flex justify-content-between align-items-center"
+                                        >
                                             <span>{service.name}</span>
-                                            <Button onClick={() => handleViewService(service.id)} size="sm" variant="light">View</Button>
+                                            <Button onClick={() => handleViewService(service.id)} variant="outline-primary" size="sm">
+                                                View
+                                            </Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
-                                <Button onClick={() => handleClick(serviceLink)} variant="dark" size="sm" className="rounded-pill">
-                                    Learn More
-                                </Button>
+                                <Card.Body>
+                                    <Button onClick={() => navigate(serviceLink)} variant="primary" size="sm" className="w-100">
+                                        View All Services
+                                    </Button>
+                                </Card.Body>
                             </Card>
 
-                            {/* Connected Pharmacies */}
-                            <Card className="mb-4">
-                                <Card.Header className="pharmacy-header">
-                                    <h5 className="mb-0">Partner Pharmacies</h5>
+                            <Card>
+                                <Card.Header>
+                                    <h5 className="mb-0">Related Pharmacies</h5>
                                 </Card.Header>
                                 <ListGroup variant="flush">
                                     {clinic.connectedPharmacies.map((pharmacy, index) => (
-                                        <ListGroup.Item key={index} className="justify-content-between align-items-center">
+                                        <ListGroup.Item
+                                            key={index}
+                                            className="d-flex justify-content-between align-items-center"
+                                        >
                                             <span>{pharmacy.name}</span>
-                                            <Button onClick={() => handleViewPharmacy(pharmacy.id)} size="sm" variant="light">View</Button>
+                                            <Button onClick={() => handleViewPharmacy(pharmacy.id)} variant="outline-primary" size="sm">
+                                                View
+                                            </Button>
                                         </ListGroup.Item>
                                     ))}
                                 </ListGroup>
-                                <Button onClick={() => handleClick(pharmacyLink)} variant="dark" size="sm" className="rounded-pill">
-                                    Learn More
-                                </Button>
-                            </Card>
-                        </Col>
-                    </Row>
-
-                    {/* Additional Information Table */}
-                    <Row className="mt-5">
-                        <Col>
-                            <Card>
-                                <Card.Header>
-                                    <h5 className="mb-0">Detailed Information</h5>
-                                </Card.Header>
                                 <Card.Body>
-                                    <Table striped bordered hover responsive>
-                                        <tbody>
-                                            <tr>
-                                                <td><strong>Clinic Name</strong></td>
-                                                <td>{clinic.name}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Address</strong></td>
-                                                <td>{clinic.address}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Operating Hours</strong></td>
-                                                <td>{clinic.hours}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Distance</strong></td>
-                                                <td>{clinic.distance}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Medical Faculty</strong></td>
-                                                <td>{clinic.faculty}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>contactInfo Number</strong></td>
-                                                <td>{clinic.contactInfo}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Appointment Info</strong></td>
-                                                <td>{clinic.appointments}</td>
-                                            </tr>
-                                        </tbody>
-                                    </Table>
+                                    <Button onClick={() => navigate(pharmacyLink)} variant="primary" size="sm" className="w-100">
+                                        View All Pharmacies
+                                    </Button>
                                 </Card.Body>
                             </Card>
                         </Col>

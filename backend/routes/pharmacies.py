@@ -124,8 +124,17 @@ def get_top_clinics(pharmacy_id):
     except SQLAlchemyError as exc:
         app.logger.error("Error querying clinics: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
+    
+    closest_ids_with_name = dict()
+    
+    for id in closest_ids:
+        clinic = session.get(Clinic, id)
+        if not clinic:
+            return jsonify({"error": "Clinic not found"}), 404
+        closest_ids_with_name[clinic.name] = id
 
-    return jsonify({"pharmacy_id": pharmacy.id, "closest_clinics": closest_ids})
+
+    return jsonify({"pharmacy_id": pharmacy.id, "closest_clinics": closest_ids_with_name})
 
 
 
@@ -145,8 +154,16 @@ def get_top_services(pharmacy_id):
     except SQLAlchemyError as exc:
         app.logger.error("Error querying services: %s", exc)
         return jsonify({"error": "database unavailable"}), 503
+    
+    closest_ids_with_name = dict()
+    
+    for id in closest_ids:
+        service = session.get(HealthService, id)
+        if not service:
+            return jsonify({"error": "Clinic not found"}), 404
+        closest_ids_with_name[service.facility_name] = id
 
-    return jsonify({"pharmacy_id": pharmacy.id, "closest_services": closest_ids})
+    return jsonify({"pharmacy_id": pharmacy.id, "closest_services": closest_ids_with_name})
 
 
 
