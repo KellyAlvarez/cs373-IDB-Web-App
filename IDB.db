@@ -1,0 +1,3 @@
+Each of the models are connected by their relative distance to eachother. We 
+compute the distance by comparing the addresses and then store a list of the 
+top 3 closest ID's.

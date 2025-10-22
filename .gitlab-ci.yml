@@ -20,8 +20,10 @@ frontend-tests:
     when: always
     reports:
       junit: web/junit-report.xml
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
   allow_failure: false
 
 # run postman tests
@@ -85,17 +87,25 @@ api-test:
 # unit tests (selenium)
 frontend-acceptance-tests:
   stage: test
-  image: docker:24.0.2  # Docker CLI in GitLab
+  image: docker:25.0.3-cli  # Docker CLI in GitLab
   services:
-    - docker:24.0.2-dind  # Docker-in-Docker for container support
-  only:
-    - main
+    - name: docker:25.0.3-dind
+      command: ["--tls=false"]  # Docker-in-Docker for container support
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: overlay2
   before_script:
     - docker info  # optional, check Docker is running
+    - cd backend
   script:
+    - pwd
+    - ls -la
+    - cat docker-compose.yml || echo "no file"
     - docker compose run --rm acceptance-tests pytest -v
   artifacts:
     when: always
