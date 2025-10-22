@@ -84,6 +84,9 @@ frontend-acceptance-tests:
   before_script:
     - docker info  # optional, check Docker is running
   script:
+    - pwd
+    - ls -la
+    - cat docker-compose.yml || echo "no file"
     - docker compose run --rm acceptance-tests pytest -v
   artifacts:
     when: always
