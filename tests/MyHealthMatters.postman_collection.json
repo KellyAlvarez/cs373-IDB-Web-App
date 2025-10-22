@@ -629,7 +629,7 @@
 									"\r",
 									"pm.test(\"Response has pagination and pharmacies array\", () => {\r",
 									"  const json = pm.response.json();\r",
-									"  pm.expect(json).to.have.keys(\"test\", \"page_size\", \"total\", \"pharmacies\", \"num_pages\");\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"pharmacies\", \"num_pages\");\r",
 									"});\r",
 									""
 								],
