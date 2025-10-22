@@ -128,7 +128,7 @@ def get_top_clinics(service_id):
 
     service = session.query(HealthService).filter(HealthService.id == service_id).first()
     if service is None:
-        return jsonify({"error": "servce not found"}), 404
+        return jsonify({"error": "service not found"}), 404
 
     try:
         closest_ids = find_closest_entities(app, service, session, Clinic, "street_address", "closest_clinics", "address")

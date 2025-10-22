@@ -6,8 +6,6 @@ stages:
 test-backend:
   stage: test
   image: python:3.11-slim
-  only:
-    - main
   variables:
     DATABASE_URL: "sqlite+pysqlite:///:memory:"   # use in-memory SQLite for tests
     PYTHONUNBUFFERED: "1"                         # show logs in real time in CI
@@ -18,6 +16,11 @@ test-backend:
   script:
     - cd backend
     - python -m unittest tests/unit_test.py -v
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+      when: manual
+  allow_failure: false
 
 build-frontend:
   stage: build

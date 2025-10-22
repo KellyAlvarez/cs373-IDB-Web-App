@@ -1,6 +1,8 @@
 import os
 import unittest
 
+from unittest.mock import patch
+
 # Use an in-memory SQLite DB for tests BEFORE importing the app module.
 # This ensures create_app() inside app.py initializes against SQLite.
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
@@ -274,11 +276,137 @@ class BackendAPITestCase(unittest.TestCase):
         payload = resp_ok.get_json()
         self.assertEqual(payload["id"], existing_id)
         self.assertEqual(payload["name"], "AIDS Services of Austin - Moody Medical Clinic")
-        self.assertEqual(payload["state"], "TX")
+        self.assertEqual(payload["clinic_state"], "TX")
+        self.assertEqual(payload["clinic_city"], "AUSTIN")
+        self.assertEqual(payload["clinic_zip"], "78752")
+        self.assertEqual(payload["address"], "3836 Richmond Ave")
 
         resp_404 = self.client.get("/api/clinics/99999")
         self.assertEqual(resp_404.status_code, 404)
         self.assertEqual(resp_404.get_json()["error"], "clinic not found")
+
+    # add 6 new tests, one per each new endpoint
+    # test 9
+    def test_clinic_closest_pharmacies(self):
+        clinic_id = self.clinic_ids[0]
+        # Decide the mock order
+        expected_ids = [self.pharmacy_ids[1], self.pharmacy_ids[0], self.pharmacy_ids[2]]
+        expected_map = {
+            "WALGREENS #12165": expected_ids[0],
+            "HEB PHARMACY #094": expected_ids[1],
+            "Costco Pharmacy #1018": expected_ids[2],
+        }
+
+        with patch("routes.clinics.find_closest_entities", return_value=expected_ids):
+            ok = self.client.get(f"/api/clinics/{clinic_id}/closest_pharmacies")
+            self.assertEqual(ok.status_code, 200)
+            body = ok.get_json()
+            self.assertEqual(body["clinic_id"], clinic_id)
+            self.assertEqual(body["closest_pharmacies"], expected_map)
+
+        # invalid id -> 404
+        notfound = self.client.get("/api/clinics/99999/closest_pharmacies")
+        self.assertEqual(notfound.status_code, 404)
+
+    # test 10
+    def test_clinic_closest_services(self):
+        clinic_id = self.clinic_ids[1]
+        expected_ids = [self.service_ids[2], self.service_ids[0], self.service_ids[1]]
+        expected_map = {
+            "Clarksville Community Health Center": expected_ids[0],
+            "Bastrop WIC Clinic": expected_ids[1],
+            "Blackland Neighborhood Center": expected_ids[2],
+        }
+
+        with patch("routes.clinics.find_closest_entities", return_value=expected_ids):
+            ok = self.client.get(f"/api/clinics/{clinic_id}/closest_services")
+            self.assertEqual(ok.status_code, 200)
+            body = ok.get_json()
+            self.assertEqual(body["clinic_id"], clinic_id)
+            self.assertEqual(body["closest_services"], expected_map)
+
+        nf = self.client.get("/api/clinics/99999/closest_services")
+        self.assertEqual(nf.status_code, 404)
+
+    # test 11
+    def test_pharmacy_closest_clinics(self):
+        pharmacy_id = self.pharmacy_ids[0]
+        expected_ids = [self.clinic_ids[2], self.clinic_ids[1], self.clinic_ids[0]]
+        expected_map = {
+            "University of Texas, School of Nursing - Family Wellness Center": expected_ids[0],
+            "Austin Regional Clinic - Anderson Mill": expected_ids[1],
+            "AIDS Services of Austin - Moody Medical Clinic": expected_ids[2],
+        }
+
+        with patch("routes.pharmacies.find_closest_entities", return_value=expected_ids):
+            ok = self.client.get(f"/api/pharmacies/{pharmacy_id}/closest_clinics")
+            self.assertEqual(ok.status_code, 200)
+            body = ok.get_json()
+            self.assertEqual(body["pharmacy_id"], pharmacy_id)
+            self.assertEqual(body["closest_clinics"], expected_map)
+
+        nf = self.client.get("/api/pharmacies/99999/closest_clinics")
+        self.assertEqual(nf.status_code, 404)
+
+    # test 12
+    def test_pharmacy_closest_services(self):
+        pharmacy_id = self.pharmacy_ids[1]
+        expected_ids = [self.service_ids[1], self.service_ids[0], self.service_ids[2]]
+        expected_map = {
+            "Blackland Neighborhood Center": expected_ids[0],
+            "Bastrop WIC Clinic": expected_ids[1],
+            "Clarksville Community Health Center": expected_ids[2],
+        }
+
+        with patch("routes.pharmacies.find_closest_entities", return_value=expected_ids):
+            ok = self.client.get(f"/api/pharmacies/{pharmacy_id}/closest_services")
+            self.assertEqual(ok.status_code, 200)
+            body = ok.get_json()
+            self.assertEqual(body["pharmacy_id"], pharmacy_id)
+            self.assertEqual(body["closest_services"], expected_map)
+
+        nf = self.client.get("/api/pharmacies/99999/closest_services")
+        self.assertEqual(nf.status_code, 404)
+
+    # test 13
+    def test_service_closest_pharmacies(self):
+        service_id = self.service_ids[0]
+        expected_ids = [self.pharmacy_ids[2], self.pharmacy_ids[0], self.pharmacy_ids[1]]
+        expected_map = {
+            "Costco Pharmacy #1018": expected_ids[0],
+            "HEB PHARMACY #094": expected_ids[1],
+            "WALGREENS #12165": expected_ids[2],
+        }
+
+        with patch("routes.services.find_closest_entities", return_value=expected_ids):
+            ok = self.client.get(f"/api/services/{service_id}/closest_pharmacies")
+            self.assertEqual(ok.status_code, 200)
+            body = ok.get_json()
+            self.assertEqual(body["service_id"], service_id)
+            self.assertEqual(body["closest_pharmacies"], expected_map)
+
+        nf = self.client.get("/api/services/99999/closest_pharmacies")
+        self.assertEqual(nf.status_code, 404)
+
+    # test 14
+    def test_service_closest_clinics(self):
+        service_id = self.service_ids[1]
+        expected_ids = [self.clinic_ids[1], self.clinic_ids[0], self.clinic_ids[2]]
+        expected_map = {
+            "Austin Regional Clinic - Anderson Mill": expected_ids[0],
+            "AIDS Services of Austin - Moody Medical Clinic": expected_ids[1],
+            "University of Texas, School of Nursing - Family Wellness Center": expected_ids[2],
+        }
+
+        with patch("routes.services.find_closest_entities", return_value=expected_ids):
+            ok = self.client.get(f"/api/services/{service_id}/closest_clinics")
+            self.assertEqual(ok.status_code, 200)
+            body = ok.get_json()
+            self.assertEqual(body["service_id"], service_id)
+            self.assertEqual(body["closest_clinics"], expected_map)
+
+        nf = self.client.get("/api/services/99999/closest_clinics")
+        self.assertEqual(nf.status_code, 404)
 
 
 if __name__ == "__main__":
