@@ -13,6 +13,8 @@ export function HealthServiceInstance1() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [fullAddress, setFullAddress] = useState('');
+  const [mapUrl, setMapUrl] = useState('');
+  const [streetUrl, setStreetUrl] = useState(''); 
 
   const clinicsLink = "/clinics";
   const pharmacyLink = "/pharmacies";
@@ -45,6 +47,13 @@ export function HealthServiceInstance1() {
             const human = JSON.parse(parsed.human_address);
             data.street_address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
             setFullAddress(data.street_address);
+            const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.address)}`);
+            const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.address)}`);
+            const mapData = await mapRes.json();
+            const streetData = await streetRes.json();
+
+            setMapUrl(mapData.src);
+            setStreetUrl(streetData.src);
           } catch (err) {
             console.warn("Error parsing street_address:", err);
           }
@@ -149,7 +158,7 @@ export function HealthServiceInstance1() {
                           loading="lazy"
                           allowFullScreen
                           referrerPolicy="no-referrer-when-downgrade"
-                          src={mapEmbedUrl}
+                          src={mapUrl}
                           title={`Map of ${service.facility_name}`}
                         />
                       </Card.Body>
@@ -162,7 +171,7 @@ export function HealthServiceInstance1() {
                       </Card.Header>
                       <Card.Body className="p-0">
                         <img
-                          src={streetViewUrl}
+                          src={streetUrl}
                           alt={`Street view of ${service.facility_name}`}
                           style={{ width: '100%', height: '400px', objectFit: 'cover' }}
                         />

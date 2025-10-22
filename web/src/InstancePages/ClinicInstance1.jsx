@@ -13,8 +13,8 @@ export function ClinicInstance1() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [fullAddress, setFullAddress] = useState('');
-    const [mapUrl, setMapUrl] = useState('');
-    const [streetUrl, setStreetUrl] = useState(''); 
+    const [mapUrl, setMapSrc] = useState('');
+    const [streetUrl, setStreetSrc] = useState(''); 
 
     const serviceLink = "/services";
     const pharmacyLink = "/pharmacies";
@@ -45,11 +45,11 @@ export function ClinicInstance1() {
                 setClinic(data);
                 
                 if (data.address) {
-                    const mapRes = await fetch(`/api/extapi/?address=${encodeURIComponent(data.address)}`);
+
+                    const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.address)}`);
                     const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.address)}`);
                     const mapData = await mapRes.json();
                     const streetData = await streetRes.json();
-
                     setMapSrc(mapData.src);
                     setStreetSrc(streetData.src);
                 }
@@ -101,7 +101,7 @@ export function ClinicInstance1() {
                                 </Card.Body>
                             </Card>
 
-                            {fullAddress && (
+                            {mapUrl && (
                                 <Row className="g-3">
                                     <Col md={6}>
                                         <Card>

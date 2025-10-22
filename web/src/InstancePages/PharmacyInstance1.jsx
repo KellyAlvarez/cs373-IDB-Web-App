@@ -13,6 +13,8 @@ export function PharmacyInstance1() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [fullAddress, setFullAddress] = useState('');
+    const [mapUrl, setMapUrl] = useState('');
+    const [streetUrl, setStreetUrl] = useState(''); 
 
     const clinicsLink = "/clinics";
     const serviceLink = "/services";
@@ -43,6 +45,14 @@ export function PharmacyInstance1() {
 
                 if (data.pharmacy_address) {
                     setFullAddress(data.pharmacy_address);
+
+                    const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.address)}`);
+                    const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.address)}`);
+                    const mapData = await mapRes.json();
+                    const streetData = await streetRes.json();
+
+                    setMapUrl(mapData.src);
+                    setStreetUrl(streetData.src);
                 }
             } catch (err) {
                 console.error("Error fetching pharmacy:", err);
@@ -61,8 +71,6 @@ export function PharmacyInstance1() {
     if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
     if (!pharmacy) return <div className="text-center mt-5">Pharmacy not found</div>;
 
-    const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
-    const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
     return (
         <>
@@ -150,7 +158,7 @@ export function PharmacyInstance1() {
                                                     loading="lazy"
                                                     allowFullScreen
                                                     referrerPolicy="no-referrer-when-downgrade"
-                                                    src={mapEmbedUrl}
+                                                    src={mapUrl}
                                                     title={`Map of ${pharmacy.pharmacy_name}`}
                                                 />
                                             </Card.Body>
@@ -163,7 +171,7 @@ export function PharmacyInstance1() {
                                             </Card.Header>
                                             <Card.Body className="p-0">
                                                 <img
-                                                    src={streetViewUrl}
+                                                    src={streetUrl}
                                                     alt={`Street view of ${pharmacy.pharmacy_name}`}
                                                     style={{ width: '100%', height: '400px', objectFit: 'cover' }}
                                                 />
