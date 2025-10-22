@@ -19,7 +19,7 @@ test-backend:
     - cd backend
     - python -m unittest tests/unit_test.py -v
 
-build-job:
+build-frontend:
   stage: build
   image: node:20-alpine
   only:
