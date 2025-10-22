@@ -24,7 +24,7 @@
 									"\r",
 									"pm.test(\"Response contains pagination and clinic data\", () => {\r",
 									"  const json = pm.response.json();\r",
-									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"clinics\");\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"clinics\", \"num_pages\");\r",
 									"  pm.expect(json.clinics).to.be.an(\"array\");\r",
 									"});\r",
 									""
@@ -78,7 +78,7 @@
 									"path": ""
 								}
 							],
-							"body": "{\n    \"clinics\": [\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"HIV/STD\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78752\",\n            \"id\": 1,\n            \"name\": \"AIDS Services of Austin - Moody Medical Clinic\"\n        },\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"Private\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78750\",\n            \"id\": 2,\n            \"name\": \"Austin Regional Clinic - Anderson Mill\"\n        }\n    ],\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2\n}"
+							"body": "{\n    \"clinics\": [\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"HIV/STD\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78752\",\n            \"id\": 1,\n            \"name\": \"AIDS Services of Austin - Moody Medical Clinic\"\n        },\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"Private\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78750\",\n            \"id\": 2,\n            \"name\": \"Austin Regional Clinic - Anderson Mill\"\n        }\n    ],\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2,\n    \"num_pages\": 4\n}"
 						}
 					]
 				},
