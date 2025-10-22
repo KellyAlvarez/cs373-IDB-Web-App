@@ -69,9 +69,10 @@ api-test:
 # unit tests (selenium)
 frontend-acceptance-tests:
   stage: test
-  image: docker:24.0.2  # Docker CLI in GitLab
+  image: docker:25.0.3-cli  # Docker CLI in GitLab
   services:
-    - docker:24.0.2-dind  # Docker-in-Docker for container support
+    - name: docker:25.0.3-dind
+      command: ["--tls=false"]  # Docker-in-Docker for container support
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH != "main"'
@@ -79,6 +80,7 @@ frontend-acceptance-tests:
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: overlay2
   before_script:
     - docker info  # optional, check Docker is running
   script:
