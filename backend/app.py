@@ -53,19 +53,19 @@ def create_app():
 
     temp(app)
 
-    # @app.before_request
-    # def ensure_schema():
-    #     if request.path in {"/healthz", "/health"}:
-    #         return
-    #     _attempt_schema_initialization(app)
+    @app.before_request
+    def ensure_schema():
+        if request.path in {"/healthz", "/health"}:
+            return
+        _attempt_schema_initialization(app)
 
-    # @app.get("/health")
-    # def health():
-    #     return {"status": "ok"}, 200
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}, 200
 
-    # @app.get("/healthz")
-    # def healthz():
-    #     return {"status": "ok"}, 200
+    @app.get("/healthz")
+    def healthz():
+        return {"status": "ok"}, 200
 
     # @app.teardown_appcontext
     # def dispose_session(_):

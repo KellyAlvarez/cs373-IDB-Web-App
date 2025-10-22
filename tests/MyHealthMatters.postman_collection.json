@@ -1,0 +1,948 @@
+{
+	"info": {
+		"_postman_id": "747a9340-c37d-43d3-bdf2-5bb8fdf71f91",
+		"name": "MyHealthMatters API Design",
+		"description": "MyHealthMatters API — public endpoints for clinics, health services, and pharmacies.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48828157",
+		"_collection_link": "https://myhealthmatters.postman.co/workspace/6897a69a-afd2-4d32-88d0-a719c6f7a05f/collection/37184496-747a9340-c37d-43d3-bdf2-5bb8fdf71f91?action=share&source=collection_link&creator=48828157"
+	},
+	"item": [
+		{
+			"name": "Clinics",
+			"item": [
+				{
+					"name": "Clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response contains pagination and clinic data\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"clinics\");\r",
+									"  pm.expect(json.clinics).to.be.an(\"array\");\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/clinics",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"clinics"
+							]
+						},
+						"description": "Description: Get all instances of clinics model that provide low-cost healthcare services. Clinics can be filtered by distance, insurance, cost, etc.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Clinics",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/clinics",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"clinics"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n    \"clinics\": [\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"HIV/STD\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78752\",\n            \"id\": 1,\n            \"name\": \"AIDS Services of Austin - Moody Medical Clinic\"\n        },\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"Private\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78750\",\n            \"id\": 2,\n            \"name\": \"Austin Regional Clinic - Anderson Mill\"\n        }\n    ],\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2\n}"
+						}
+					]
+				},
+				{
+					"name": "Clinics:id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.test(\"Clinic has id, name, city, state\", () => {\r",
+									"    pm.expect(json).to.have.keys(\"id\", \"name\", \"city\", \"state\");\r",
+									"  });\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/clinics/<int:clinic_id>",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"clinics",
+								"<int:clinic_id>"
+							]
+						},
+						"description": "Description: Get a specific instance of the clinics model.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Clinics:id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/clinics/1",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"clinics",
+										"1"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n    \"city\": \"AUSTIN\",\n    \"id\": 1,\n    \"name\": \"AIDS Services of Austin - Moody Medical Clinic\",\n    \"state\": \"TX\"\n}"
+						}
+					]
+				},
+				{
+					"name": "sync clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 or 503\", () => {\r",
+									"  pm.expect([201, 503]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/clinics/sync",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"clinics",
+								"sync"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "sync clinics",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/clinics/sync",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"clinics",
+										"sync"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"message\": \"yayy!\"\r\n}"
+						}
+					]
+				},
+				{
+					"name": "closest pharmacies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.test(\"Contains clinic_id and closest_pharmacies\", () => {\r",
+									"    pm.expect(json).to.have.keys(\"clinic_id\", \"closest_pharmacies\");\r",
+									"  });\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/clinics/<int:clinic_id>/closest_pharmacies",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"clinics",
+								"<int:clinic_id>",
+								"closest_pharmacies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"clinic_id\", \"closest_services\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/clinics/<int:clinic_id>/closest_services",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"clinics",
+								"<int:clinic_id>",
+								"closest_services"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Contains clinic-related endpoints."
+		},
+		{
+			"name": "Services",
+			"item": [
+				{
+					"name": "Services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"pm.test(\"Response has health_services array\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"health_services\", \"num_pages\");\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/services",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"services"
+							]
+						},
+						"description": "Description: Gets all instances of the health services model offered in the area. Services can be filtered by type, eligibility, cost, etc.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Services",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/services",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"services"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n    \"health_services\": [\n        {\n            \"hours\": \"Monday 7:30am to 7pm, closed 12 noon to 1pm; Tuesday and Friday closed; Wednesday and Thursday 7:30 am to 4:30 pm, closed 12 noon to 12:30 pm (closed second Wednesday of each month); Second Saturday of each month 8am to 12 noon\",\n            \"id\": 1,\n            \"name\": \"Bastrop WIC Clinic\",\n            \"phone_number\": \"512-972-4942\",\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.10646853400044\\\", \\\"longitude\\\": \\\"-97.33211573399967\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"443 Texas Highway 71\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Bastrop\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78602\\\\\\\"}\\\"}\",\n            \"website\": \"No website available\",\n            \"zip_code\": \"78602\"\n        },\n        {\n            \"hours\": \"Monday to Thursday 8am to 6pm; Friday 8am to 12noon\",\n            \"id\": 2,\n            \"name\": \"Blackland Neighborhood Center\",\n            \"phone_number\": \"512-972-5790\",\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.280750365000472\\\", \\\"longitude\\\": \\\"-97.72245940699969\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"2005 Salina St\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78722\\\\\\\"}\\\"}\",\n            \"website\": \"No website available\",\n            \"zip_code\": \"78722\"\n        }\n    ],\n    \"num_pages\": 1,\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2\n}"
+						}
+					]
+				},
+				{
+					"name": "Services:id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.include.keys(\"id\", \"facility_name\", \"street_address\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/services/<int:clinic_id>",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"services",
+								"<int:clinic_id>"
+							]
+						},
+						"description": "Description: Gets a specific instance of the health services model.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Services:id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/services/1",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"services",
+										"1"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n    \"facility_name\": \"Bastrop WIC Clinic\",\n    \"hours\": \"Monday 7:30am to 7pm, closed 12 noon to 1pm; Tuesday and Friday closed; Wednesday and Thursday 7:30 am to 4:30 pm, closed 12 noon to 12:30 pm (closed second Wednesday of each month); Second Saturday of each month 8am to 12 noon\",\n    \"id\": 1,\n    \"phone_number\": \"512-972-4942\",\n    \"street_address\": \"{\\\"latitude\\\": \\\"30.10646853400044\\\", \\\"longitude\\\": \\\"-97.33211573399967\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"443 Texas Highway 71\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Bastrop\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78602\\\\\\\"}\\\"}\",\n    \"website\": \"No website available\",\n    \"zip_code\": \"78602\"\n}"
+						}
+					]
+				},
+				{
+					"name": "sync services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Sync returns 201 or 500\", () => {\r",
+									"  pm.expect([201, 500]).to.include(pm.response.code);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{basePath}}/api/services/sync",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"services",
+								"sync"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "sync services",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/services/sync",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"services",
+										"sync"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"message\": \"Imported 32 new health services. yayy!\"\r\n}"
+						}
+					]
+				},
+				{
+					"name": "closest pharmacies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"service_id\", \"closest_pharmacies\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/services/1/closest_pharmacies",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"services",
+								"1",
+								"closest_pharmacies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"service_id\", \"closest_clinics\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/services/1/closest_clinics",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"services",
+								"1",
+								"closest_clinics"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Contains health services-related endpoints."
+		},
+		{
+			"name": "Pharmacies",
+			"item": [
+				{
+					"name": "Pharmacies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has pagination and pharmacies array\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"pharmacies\", \"num_pages\");\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/pharmacies",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"pharmacies"
+							]
+						},
+						"description": "Description: Gets all instances of the pharmacies model in the area that accept various insurance types.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Pharmacies",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/pharmacies",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"pharmacies"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n    \"num_pages\": 1,\n    \"page\": 1,\n    \"page_size\": 20,\n    \"pharmacies\": [\n        {\n            \"id\": 1,\n            \"name\": \"WALGREENS #06145\",\n            \"pharmacy_address\": \"3312 E 29th St\",\n            \"pharmacy_county\": \"021 - \",\n            \"pharmacy_delivers\": \"No\",\n            \"pharmacy_medicaid\": \"Yes\",\n            \"pharmacy_phone_number\": \"9797769128\",\n            \"pharmacy_zip\": \"77802-2730\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"WALMART PHARMACY 10-0407\",\n            \"pharmacy_address\": \"1400 LOWES BLVD\",\n            \"pharmacy_county\": \"014 - \",\n            \"pharmacy_delivers\": \"No\",\n            \"pharmacy_medicaid\": \"Yes\",\n            \"pharmacy_phone_number\": \"2545264433\",\n            \"pharmacy_zip\": \"76542-5201\"\n        }\n    ],\n    \"total\": 2\n}"
+						}
+					]
+				},
+				{
+					"name": "Pharmacies:id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.include.keys(\"id\", \"pharmacy_name\", \"pharmacy_address\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/pharmacies/<int:clinic_id>",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"pharmacies",
+								"<int:clinic_id>"
+							]
+						},
+						"description": "Description: Gets a specific instance of the pharmacies model.\n\nParams:"
+					},
+					"response": [
+						{
+							"name": "Pharmacies:id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/pharmacies/1",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"pharmacies",
+										"1"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\n    \"id\": 1,\n    \"pharmacy_address\": \"3312 E 29th St\",\n    \"pharmacy_county\": \"021 - \",\n    \"pharmacy_delivers\": \"No\",\n    \"pharmacy_medicaid\": \"Yes\",\n    \"pharmacy_name\": \"WALGREENS #06145\",\n    \"pharmacy_phone_number\": \"9797769128\",\n    \"pharmacy_zip\": \"77802-2730\"\n}"
+						}
+					]
+				},
+				{
+					"name": "sync",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Sync request returns 201 or 500\", () => {\r",
+									"  pm.expect([201, 500]).to.include(pm.response.code);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/pharmacies/sync",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"pharmacies",
+								"sync"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "sync",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/api/pharmacies/sync",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"pharmacies",
+										"sync"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"message\": \"Imported 50 new pharmacies, updated 340 existing pharmacies. yayy!\"\r\n}"
+						}
+					]
+				},
+				{
+					"name": "closest clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"pharmacy_id\", \"closest_clinics\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/pharmacies/1/closest_clinics",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"pharmacies",
+								"1",
+								"closest_clinics"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "closest services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404\", () => {\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
+									"});\r",
+									"\r",
+									"if (pm.response.code === 200) {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json).to.have.keys(\"pharmacy_id\", \"closest_services\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/pharmacies/1/closest_services",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"pharmacies",
+								"1",
+								"closest_services"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Contains pharmacy-related endpoints."
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "basePath",
+			"value": ""
+		},
+		{
+			"key": "version",
+			"value": "",
+			"type": "default"
+		}
+	]
+}

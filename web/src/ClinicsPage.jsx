@@ -32,7 +32,7 @@ export default function ClinicsPage() {
     useEffect(() => {
         async function fetchClinics() {
             try {
-                const response = await axios.get(`http://localhost:8080/clinics?page=${page}`);
+                const response = await axios.get(`http://localhost:8080/api/clinics?page=${page}`);
                 setClinics(response.data.clinics || []);
                 setNumpages(response.data.num_pages)
                 console.log(response)

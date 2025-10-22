@@ -1,6 +1,7 @@
 import requests
-import mysql.connector
-from mysql.connector import errorcode
+# import mysql.connector
+# from mysql.connector import errorcode
+from models import Clinic
 
 # --- CONFIGURATION ---
 API_URL = "https://data.austintexas.gov/resource/87b4-3p9b.json"
@@ -26,55 +27,64 @@ def normalize_value(v):
         return json.dumps(v)
     return v
 
-def insert_data(cursor, data):
+def insert_data(session, data):
     if not data:
         print("No data to insert.")
         return
 
 
-    columns = ["name", "city", "state", "zip", "license_type"]
+    columns = ["name", "address_1", "city", "state", "zip", "license_type"]
+    actual_columns = ["name", "address", "city", "state", "zip", "license_type"]
     placeholders = ", ".join(["%s"] * len(columns))
-    col_names = ", ".join([f"`{c}`" for c in columns])
-    insert_stmt = f"INSERT INTO clinics ({col_names}) VALUES ({placeholders})"
+    col_names = ", ".join([f"`{c}`" for c in actual_columns])
 
-    values = [
-        tuple(normalize_value(item.get(col)) for col in columns)
-        for item in data
-    ]
-    cursor.executemany(insert_stmt, values)
+    for item in data:
+
+        clinic = Clinic(
+            name=item.get("name"),
+            address=item.get("address_1"),
+            city=item.get("city"),
+            state=item.get("state"),
+            zip=item.get("zip"),
+            license_type=item.get("license_type")
+        )
+        session.add(clinic)
+    
+    session.commit() 
+            
+
 
 
 # --- MAIN EXECUTION ---
-def main():
-    try:
-        data = fetch_data()
-        if not data:
-            print("No data returned from API.")
-            return
+def scrap_clinic_data(session):
+    data = fetch_data()
+    if not data:
+        print("No data returned from API.")
+        return
 
-        cnx = mysql.connector.connect(**DB_CONFIG)
-        cursor = cnx.cursor()
+        # cnx = mysql.connector.connect(**DB_CONFIG)
+        # cursor = cnx.cursor()
 
-        print(data[0])
+        # print(data[0])
 
-        print(f"Inserting {len(data)} rows...")
-        insert_data(cursor, data)
+    print(f"Inserting {len(data)} rows...")
+    insert_data(session, data)
 
-        cnx.commit()
-        print("✅ Data successfully inserted!")
+        # cnx.commit()
+    print("✅ Data successfully inserted!")
 
-    except mysql.connector.Error as err:
-        if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
-            print("Error: Invalid MySQL username or password")
-        elif err.errno == errorcode.ER_BAD_DB_ERROR:
-            print("Error: Database does not exist")
-        else:
-            print(err)
-    finally:
-        if 'cursor' in locals():
-            cursor.close()
-        if 'cnx' in locals():
-            cnx.close()
+    # except mysql.connector.Error as err:
+    #     if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+    #         print("Error: Invalid MySQL username or password")
+    #     elif err.errno == errorcode.ER_BAD_DB_ERROR:
+    #         print("Error: Database does not exist")
+    #     else:
+    #         print(err)
+    # finally:
+    #     if 'cursor' in locals():
+    #         cursor.close()
+    #     if 'cnx' in locals():
+    #         cnx.close()
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     scrap_clinic_data()

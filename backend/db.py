@@ -5,6 +5,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker, scoped_session
 
+from sqlalchemy import make_url
+
 _engine = None
 _Session = None
 
@@ -19,12 +21,27 @@ def init_db(
 
     global _engine, _Session
 
-    _engine = create_engine(
-        database_url,
-        pool_pre_ping=True,
-        future=True,
-        connect_args={"connect_timeout": connect_timeout},
-    )
+    # modification to make SQLite work in backend unit tests
+    # make connect_args conditional since SQLite doesn't accept it
+
+    url = make_url(database_url)
+    is_sqlite = url.get_backend_name().startswith("sqlite")
+
+    create_engine_kwargs = {
+        "future": True,
+        "pool_pre_ping": True,
+    }
+    if not is_sqlite:
+        create_engine_kwargs["connect_args"] = {"connect_timeout": connect_timeout}
+
+    _engine = create_engine(database_url, **create_engine_kwargs)
+
+    # _engine = create_engine(
+    #     database_url,
+    #     pool_pre_ping=True,
+    #     future=True,
+    #     connect_args={"connect_timeout": connect_timeout},
+    # )
 
     _Session = scoped_session(
         sessionmaker(bind=_engine, autoflush=False, autocommit=False, future=True)
