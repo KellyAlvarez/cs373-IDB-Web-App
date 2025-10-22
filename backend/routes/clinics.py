@@ -31,7 +31,11 @@ def list_clinics():
         query = session.query(Clinic)
         total = query.count()
         rows = query.offset((page - 1) * page_size).limit(page_size).all()
-
+        num_pages = 0
+        if total%page_size == 0:
+            num_pages = total // page_size
+        else:
+            num_pages = total // page_size + 1
         data = [
             {
                 "id": c.id,
@@ -48,11 +52,11 @@ def list_clinics():
             "page": page,
             "page_size": page_size,
             "total": total,
-            "clinics": data
+            "clinics": data,
+            "num_pages": num_pages
         })
-    except SQLAlchemyError as exc:
-        app.logger.error("Error querying clinics: %s", exc)
-        return jsonify({"error": "database unavailable"}), 503
+    except SQLAlchemyError as e:
+        return jsonify({"error": str(e)}), 500
 
 
 @clinics_bp.get("/<int:clinic_id>")
@@ -80,7 +84,7 @@ def get_clinic_with_id(clinic_id):
                 "clinic_state": c.state,
                 "clinic_zip": c.zip,
                 "clinic_license_type": c.license_type,
-            })
+            }), 200
     
 @clinics_bp.get("/<int:clinic_id>/closest_pharmacies")
 def get_top_pharmacies(clinic_id):
