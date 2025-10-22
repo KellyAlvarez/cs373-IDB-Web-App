@@ -65,7 +65,7 @@ def find_closest_entities(app, instance, session, entity_class, instance_address
         else:
             app.logger.warning(f"[DEBUG] Using cached value for {instance_closest_attr}: {cached}")
             print(f"[DEBUG] Using cached value: {cached}")
-            return json.loads(cached)
+            return cached
 
         # Fetch all entities
         try:

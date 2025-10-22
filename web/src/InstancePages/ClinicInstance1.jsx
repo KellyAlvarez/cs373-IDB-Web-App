@@ -1,28 +1,12 @@
-import { Container, Row, Col, Card, Button, Table, ListGroup, Carousel, Spinner } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, ListGroup, Spinner } from 'react-bootstrap';
 import './ClinicInstance1.css';
-import clinicjson from "../clinics.sample.json";
 import NavigationBar from '../NavigationBar';
-import { useParams } from 'react-router-dom';
-import { useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
-
 export function ClinicInstance1() {
-
     const API_KEY = "";
-
-    // routing stuff
     const navigate = useNavigate();
-    const handleClick = (path) => {
-        navigate(path);
-    };
-    const serviceLink = "/services";
-    const pharmacyLink = "/pharmacies";
-
-    const handleViewService = (id) => navigate(`/service/${id}`);
-    const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
-
-    // clinic json info
     const { id } = useParams();
 
     const [clinic, setClinic] = useState(null);
@@ -30,19 +14,36 @@ export function ClinicInstance1() {
     const [error, setError] = useState(null);
     const [fullAddress, setFullAddress] = useState('');
 
-    // Fetch clinic data
+    const serviceLink = "/services";
+    const pharmacyLink = "/pharmacies";
+    const clinicsLink = "/clinics";
+
     useEffect(() => {
         const fetchClinic = async () => {
             try {
                 const res = await fetch(`http://localhost:8080/api/clinics/${id}`);
                 if (!res.ok) throw new Error("Failed to fetch clinic");
+                const res1 = await fetch(`http://localhost:8080/api/clinics/${id}/closest_services`);
+                if (!res1.ok) throw new Error("Failed to fetch services");
+                const res2 = await fetch(`http://localhost:8080/api/clinics/${id}/closest_pharmacies`);
+                if (!res2.ok) throw new Error("Failed to fetch pharmacies");
+                
                 const data = await res.json();
+                const data1 = await res1.json();
+                const data2 = await res2.json();
+
+                data.connectedServices = data1.closest_services
+                    ? Object.entries(data1.closest_services).map(([name, id]) => ({ name, id }))
+                    : [];
+
+                data.connectedPharmacies = data2.closest_pharmacies
+                    ? Object.entries(data2.closest_pharmacies).map(([name, id]) => ({ name, id }))
+                    : [];
+
                 setClinic(data);
                 
-                // Construct full address
                 if (data.address) {
-                    const address = `${data.address}`
-                    setFullAddress(address);
+                    setFullAddress(data.address);
                 }
             } catch (err) {
                 console.error("Error fetching clinic:", err);
@@ -54,14 +55,14 @@ export function ClinicInstance1() {
         fetchClinic();
     }, [id]);
 
+    const handleViewService = (id) => navigate(`/service/${id}`);
+    const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
+
     if (loading) return <div className="text-center mt-5"><Spinner animation="border" /></div>;
     if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
     if (!clinic) return <div className="text-center mt-5">Clinic not found</div>;
 
-    // Maps Embed API URL (unlimited requests!)
     const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
-    
-    // Street View Static API URL (cheaper than interactive)
     const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
     return (
@@ -70,11 +71,10 @@ export function ClinicInstance1() {
             <div className="clinic-instance">
                 <Container className="mt-4">
                     <Row className="g-4">
-                        {/* Main Information */}
                         <Col lg={8}>
                             <Card className="mb-4">
                                 <Card.Body>
-                                    <Card.Title as="h2" className="clinic-title">{clinic.name}</Card.Title>
+                                    <Card.Title as="h2" className="mb-4">{clinic.name}</Card.Title>
 
                                     <h5>Address</h5>
                                     <p className="text-muted">{clinic.address}</p>
@@ -93,11 +93,10 @@ export function ClinicInstance1() {
                                 </Card.Body>
                             </Card>
 
-                            {/* Map and Street View Side by Side */}
                             {fullAddress && (
                                 <Row className="g-3">
                                     <Col md={6}>
-                                        <Card className="mb-4">
+                                        <Card>
                                             <Card.Header>
                                                 <h5 className="mb-0">Location Map</h5>
                                             </Card.Header>
@@ -116,7 +115,7 @@ export function ClinicInstance1() {
                                         </Card>
                                     </Col>
                                     <Col md={6}>
-                                        <Card className="mb-4">
+                                        <Card>
                                             <Card.Header>
                                                 <h5 className="mb-0">Street View</h5>
                                             </Card.Header>
@@ -133,7 +132,55 @@ export function ClinicInstance1() {
                             )}
                         </Col>
 
-                        {/* Connected Services & Pharmacies - Currently commented out */}
+                        <Col lg={4}>
+                            <Card className="mb-3">
+                                <Card.Header>
+                                    <h5 className="mb-0">Related Services</h5>
+                                </Card.Header>
+                                <ListGroup variant="flush">
+                                    {clinic.connectedServices.map((service, index) => (
+                                        <ListGroup.Item
+                                            key={index}
+                                            className="d-flex justify-content-between align-items-center"
+                                        >
+                                            <span>{service.name}</span>
+                                            <Button onClick={() => handleViewService(service.id)} variant="outline-primary" size="sm">
+                                                View
+                                            </Button>
+                                        </ListGroup.Item>
+                                    ))}
+                                </ListGroup>
+                                <Card.Body>
+                                    <Button onClick={() => navigate(serviceLink)} variant="primary" size="sm" className="w-100">
+                                        View All Services
+                                    </Button>
+                                </Card.Body>
+                            </Card>
+
+                            <Card>
+                                <Card.Header>
+                                    <h5 className="mb-0">Related Pharmacies</h5>
+                                </Card.Header>
+                                <ListGroup variant="flush">
+                                    {clinic.connectedPharmacies.map((pharmacy, index) => (
+                                        <ListGroup.Item
+                                            key={index}
+                                            className="d-flex justify-content-between align-items-center"
+                                        >
+                                            <span>{pharmacy.name}</span>
+                                            <Button onClick={() => handleViewPharmacy(pharmacy.id)} variant="outline-primary" size="sm">
+                                                View
+                                            </Button>
+                                        </ListGroup.Item>
+                                    ))}
+                                </ListGroup>
+                                <Card.Body>
+                                    <Button onClick={() => navigate(pharmacyLink)} variant="primary" size="sm" className="w-100">
+                                        View All Pharmacies
+                                    </Button>
+                                </Card.Body>
+                            </Card>
+                        </Col>
                     </Row>
                 </Container>
             </div>
