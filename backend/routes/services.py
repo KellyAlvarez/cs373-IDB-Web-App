@@ -22,7 +22,7 @@ app = current_app
 
 
 # list all health services with selected attributes
-@services_bp.get("/")
+@services_bp.get("/", strict_slashes=False)
 def list_health_services():
     session = get_session()
     try:

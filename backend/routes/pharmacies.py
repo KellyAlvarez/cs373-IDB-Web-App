@@ -42,7 +42,7 @@ app = current_app
 #         return jsonify({"error": str(e)}), 500
 
 # list all pharmacies with selected attributes with Pagination
-@pharmacies_bp.get("/")
+@pharmacies_bp.get("/", strict_slashes=False)
 def list_pharmacies():
     session = get_session()
     try:

@@ -15,7 +15,7 @@ clinics_bp = Blueprint("clinics", __name__)
 
 app = current_app
 
-@clinics_bp.get("/")
+@clinics_bp.get("/", strict_slashes=False)
 def list_clinics():
     try:
         session = get_session()
