@@ -577,7 +577,7 @@
 							"script": {
 								"exec": [
 									"pm.test(\"Status code is 200 or 404\", () => {\r",
-									"  pm.expect([200000, 404]).to.include(pm.response.code);\r",
+									"  pm.expect([200, 404]).to.include(pm.response.code);\r",
 									"});\r",
 									"\r",
 									"if (pm.response.code === 200) {\r",
