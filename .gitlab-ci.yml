@@ -1,8 +1,25 @@
 stages:
+  - test
   - build
   - deploy
 
-build-frontend:
+test-backend:
+  stage: test
+  image: python:3.11-slim
+  only:
+    - main
+  variables:
+    DATABASE_URL: "sqlite+pysqlite:///:memory:"   # use in-memory SQLite for tests
+    PYTHONUNBUFFERED: "1"                         # show logs in real time in CI
+  before_script:
+    - python -V
+    - pip install --upgrade pip
+    - pip install -r backend/requirements.txt
+  script:
+    - cd backend
+    - python -m unittest tests/unit_test.py -v
+
+build-job:
   stage: build
   image: node:20-alpine
   only:
