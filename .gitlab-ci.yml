@@ -83,6 +83,7 @@ frontend-acceptance-tests:
     DOCKER_DRIVER: overlay2
   before_script:
     - docker info  # optional, check Docker is running
+    - cd backend
   script:
     - pwd
     - ls -la
