@@ -8,6 +8,9 @@ from models import Base, Clinic, Pharmacy, HealthService
 from scraping_script import scrap_clinic_data
 from closest_functions import find_closest_entities
 
+from scraping_script import scrap_clinic_data
+
+
 clinics_bp = Blueprint("clinics", __name__)
 
 app = current_app

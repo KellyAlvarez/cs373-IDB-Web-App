@@ -7,10 +7,12 @@ import './HealthServiceInstance1.css';
 export function HealthServiceInstance1() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const API_KEY = "";
 
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [fullAddress, setFullAddress] = useState('');
 
   // fetch backend data
   useEffect(() => {
@@ -26,6 +28,7 @@ export function HealthServiceInstance1() {
             const parsed = JSON.parse(data.street_address); // parse street_address json
             const human = JSON.parse(parsed.human_address); // parse human_address json
             data.street_address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
+            setFullAddress(data.street_address)
           } catch (err) {
             console.warn("Error parsing street_address:", err);
           }
@@ -56,6 +59,12 @@ export function HealthServiceInstance1() {
   const handleClick = (path) => navigate(path);
   const handleViewClinic = (id) => navigate(`/clinic/${id}`);
   const handleViewPharmacy = (id) => navigate(`/pharmacy/${id}`);
+
+  // Maps Embed API URL (unlimited requests!)
+  const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
+    
+  // Street View Static API URL (cheaper than interactive)
+  const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
   // render states
   if (loading) return <div className="text-center mt-5"><Spinner animation="border" /></div>;
@@ -131,6 +140,44 @@ export function HealthServiceInstance1() {
           </Row>
 
           {/* Map */}
+
+                            {fullAddress && (
+                                <Row className="g-3">
+                                    <Col md={6}>
+                                        <Card className="mb-4">
+                                            <Card.Header>
+                                                <h5 className="mb-0">Location Map</h5>
+                                            </Card.Header>
+                                            <Card.Body className="p-0">
+                                                <iframe
+                                                    width="100%"
+                                                    height="400"
+                                                    style={{ border: 0 }}
+                                                    loading="lazy"
+                                                    allowFullScreen
+                                                    referrerPolicy="no-referrer-when-downgrade"
+                                                    src={mapEmbedUrl}
+                                                    title={`Map of ${service.facility_name}`}
+                                                />
+                                            </Card.Body>
+                                        </Card>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Card className="mb-4">
+                                            <Card.Header>
+                                                <h5 className="mb-0">Street View</h5>
+                                            </Card.Header>
+                                            <Card.Body className="p-0">
+                                                <img
+                                                    src={streetViewUrl}
+                                                    alt={`Street view of ${service.facility_name}`}
+                                                    style={{ width: '100%', height: '400px', objectFit: 'cover' }}
+                                                />
+                                            </Card.Body>
+                                        </Card>
+                                    </Col>
+                                </Row>
+                            )}
 
         </Container>
       </div>
