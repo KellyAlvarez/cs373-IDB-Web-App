@@ -74,11 +74,11 @@ export default function About() {
     {
       name: "Sakshi Patel",
       photo: sakshiImg,
-      role: "Frontend, worked on About page",
+      role: "Fullstack, worked on About page",
       bio: "I am from Dallas, Texas and my favorite coding language is Java.",
       commits: 0,
       issues: 0,
-      tests: 0,
+      tests: 25,
     },
     {
       name: "Rohith Karthikeyan",
@@ -92,20 +92,20 @@ export default function About() {
     {
       name: "Wenzhe Zhou",
       photo: wenzheImg,
-      role: "Frontend, worked on Model pages",
+      role: "Fullstack, worked on Model pages",
       bio: "I am from Shanghai, China and my favorite coding language is Java.",
       commits: 0,
       issues: 0,
-      tests: 0,
+      tests: 8,
     },
     {
       name: "Kelly Alvarez",
       photo: kellyImg,
-      role: "Frontend, worked on Instance pages",
+      role: "Fullstack, worked on Instance pages",
       bio: "I am from Eagle Pass, Texas and my favorite coding language is Python.",
       commits: 0,
       issues: 0,
-      tests: 0,
+      tests: 30,
     },
     {
       name: "Wajeeh Jafry",
