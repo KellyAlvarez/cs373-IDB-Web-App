@@ -67,9 +67,9 @@ def create_app():
     def healthz():
         return {"status": "ok"}, 200
 
-    # @app.teardown_appcontext
-    # def dispose_session(_):
-    #     remove_session()
+    @app.teardown_appcontext
+    def dispose_session(_):
+        remove_session()
 
     # # dummy endpoints
     # @app.get("/api/v1/clinics")
