@@ -61,6 +61,14 @@ frontend-acceptance-tests:
 
 - **Frontend Alignment & Pagination:** I used ChatGPT to verify alignment on the front pages and understand how to implement pagination using the React Bootstrap pagination component.
 
+**Rohith:**
+
+- **Backend deployment:** I used chatgpt and copilot for steps to deploy a backend from nothing using elastic beanstalk. Other than asking it for steps on how to set it up, it didn't help much with the cloud architecture, it was mostly used to check if i wasnt going crazy when I was checking if everything was set up correctly.
+
+- **CI Setup for Auto Deployment:** Chatgpt help me with setting up the CI for auto deployment but it was mostly used for debugging why the CI runner could upload the app to the S3 bucket but couldnt deploy the new app version. It helped with finding the correct IAM policies needed to allow CI runner to do its job.
+
+- **Database Debugging:** When we had bugs with the database and realized we changed the schema in the python app but not the database, I asked gpt to help with the commands needed to drop certain tables and alter table columns.
+
 --- 
 
 ## Reflection on Use:
