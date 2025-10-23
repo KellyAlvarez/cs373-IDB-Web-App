@@ -44,10 +44,10 @@ https://www.myhealthmatters.me/
 - estimated 10 hour, actual 13 hours
 
 **Link to GitLab Pipelines:**
-https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines/2115165215
+https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines/2116453282
 
 **GitSHA:**
-954bb1e4c9bd448286f816d3fedfe313c5971f81
+f503c47bd78ba9ea22385e3ce97d718699a51d48
 
 ## Phase I
 - Leader: Sakshi Patel
