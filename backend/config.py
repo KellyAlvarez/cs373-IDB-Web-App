@@ -14,4 +14,4 @@ class Config:
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret")
 
-    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "AIzaSyAC-YDovcmfmt3ZyZ2A2NtsFwcmTZVEfgg")
+    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")

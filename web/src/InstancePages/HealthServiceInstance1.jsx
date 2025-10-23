@@ -47,8 +47,8 @@ export function HealthServiceInstance1() {
             const human = JSON.parse(parsed.human_address);
             data.street_address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
             setFullAddress(data.street_address);
-            const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.address)}`);
-            const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.address)}`);
+            const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.street_address)}`);
+            const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.street_address)}`);
             const mapData = await mapRes.json();
             const streetData = await streetRes.json();
 
@@ -86,8 +86,8 @@ export function HealthServiceInstance1() {
   if (error) return <div className="text-danger text-center mt-5">Error: {error}</div>;
   if (!service) return <div className="text-center mt-5">Service not found</div>;
 
-  const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
-  const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
+  // const mapEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=${API_KEY}&q=${encodeURIComponent(fullAddress)}&zoom=15`;
+  // const streetViewUrl = `https://maps.googleapis.com/maps/api/streetview?size=600x400&location=${encodeURIComponent(fullAddress)}&key=${API_KEY}`;
 
   return (
     <>
@@ -143,7 +143,7 @@ export function HealthServiceInstance1() {
                 </Card.Body>
               </Card>
 
-              {fullAddress && (
+              {mapUrl && (
                 <Row className="g-3">
                   <Col md={6}>
                     <Card>
