@@ -23,11 +23,11 @@ export function ClinicInstance1() {
     useEffect(() => {
         const fetchClinic = async () => {
             try {
-                const res = await fetch(`/api/clinics/${id}`);
+                const res = await fetch(`http://localhost:8080/api/clinics/${id}`);
                 if (!res.ok) throw new Error("Failed to fetch clinic");
-                const res1 = await fetch(`/api/clinics/${id}/closest_services`);
+                const res1 = await fetch(`http://localhost:8080/api/clinics/${id}/closest_services`);
                 if (!res1.ok) throw new Error("Failed to fetch services");
-                const res2 = await fetch(`/api/clinics/${id}/closest_pharmacies`);
+                const res2 = await fetch(`http://localhost:8080/api/clinics/${id}/closest_pharmacies`);
                 if (!res2.ok) throw new Error("Failed to fetch pharmacies");
                 
                 const data = await res.json();
