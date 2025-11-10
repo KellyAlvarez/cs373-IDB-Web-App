@@ -27,8 +27,33 @@ def list_clinics():
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
 
+        zip_code = request.args.get("zip")
+        city = request.args.get("city")
+        license_type = request.args.get("license_type")
+        state = request.args.get("state")
+
+        sort_by_name = request.args.get("sort_by_name")
+
         # query with pagination
         query = session.query(Clinic)
+
+        # sorting
+        if sort_by_name:
+            if sort_by_name == "asc":
+                query = query.order_by(Clinic.name.asc())
+            elif sort_by_name == "desc":
+                query = query.order_by(Clinic.name.desc())
+
+        # filtering
+        if zip_code:
+            query = query.filter(Clinic.zip.ilike(f"%{zip_code}%"))
+        if city:
+            query = query.filter(Clinic.city.ilike(f"%{city}%"))
+        if license_type:
+            query = query.filter(Clinic.license_type.ilike(f"%{license_type}%"))
+        if state:
+            query = query.filter(Clinic.state.ilike(f"%{state}%"))
+            
         total = query.count()
         rows = query.offset((page - 1) * page_size).limit(page_size).all()
         num_pages = 0

@@ -50,8 +50,33 @@ def list_pharmacies():
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
 
+        zip_code = request.args.get("zip")
+        county = request.args.get("county") # county is a 3-digit number
+        delivers = request.args.get("delivers")
+        medicaid = request.args.get("medicaid")
+
+        sort_by_name = request.args.get("sort_by_name")
+
         # query with pagination
         query = session.query(Pharmacy)
+
+        # sorting
+        if sort_by_name:
+            if sort_by_name == "asc":
+                query = query.order_by(Pharmacy.pharmacy_name.asc())
+            elif sort_by_name == "desc":
+                query = query.order_by(Pharmacy.pharmacy_name.desc())
+
+        # filtering
+        if zip_code:
+            query = query.filter(Pharmacy.pharmacy_zip.ilike(f"%{zip_code}%"))
+        if county:
+            query = query.filter(Pharmacy.pharmacy_county.ilike(f"%{county}%"))
+        if delivers:
+            query = query.filter(Pharmacy.pharmacy_delivers.ilike(f"%{delivers}%"))
+        if medicaid:
+            query = query.filter(Pharmacy.pharmacy_medicaid.ilike(f"%{medicaid}%"))
+
         total = query.count()
         num_pages = 0 
         if total%page_size == 0:

@@ -30,8 +30,41 @@ def list_health_services():
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
 
+
+        zip_code = request.args.get("zip")
+
+        sort_by_name = request.args.get("sort_by_name")
+
+        has_hours = request.args.get("has_hours")
+
+        has_phone = request.args.get("has_phone")
+
+        has_website = request.args.get("has_website")
+
         # query with pagination
         query = session.query(HealthService)
+
+        # filtering
+        if zip_code:
+            query = query.filter(HealthService.zip_code.ilike(f"%{zip_code}%"))
+
+        if has_phone: 
+            query = query.filter(HealthService.phone_number.isnot(None), HealthService.phone_number != "No phone number listed")
+
+        if has_website: 
+            query = query.filter(HealthService.website.isnot(None), HealthService.website != "No website available")
+
+        if has_hours: 
+            query = query.filter(HealthService.hours != "No hours listed")
+
+         # sorting
+        if sort_by_name:
+            if sort_by_name == "asc":
+                query = query.order_by(HealthService.facility_name.asc())
+            elif sort_by_name == "desc":
+                query = query.order_by(HealthService.facility_name.desc())   
+        
+
         total = query.count()
         num_pages = 0 
         if total%page_size == 0:
