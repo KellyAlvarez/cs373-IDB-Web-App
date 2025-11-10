@@ -1,10 +1,20 @@
-import { Navbar, Container, Nav, Button } from 'react-bootstrap';
+import { Navbar, Container, Nav, Button, Form } from 'react-bootstrap';
 import './NavigationBar.css';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from 'react';
 
 function NavigationBar() {
   const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    navigate(`/search?q=${encodeURIComponent(trimmed)}`);
+    setExpanded(false);
+  };
 
   return (
     <>
@@ -31,6 +41,17 @@ function NavigationBar() {
               <Nav.Link as={Link} to="/clinics">Clinics</Nav.Link>
               <Nav.Link as={Link} to="/pharmacies">Pharmacies</Nav.Link>
             </Nav>
+            <Form className="d-flex ms-auto" onSubmit={handleSearchSubmit} role="search">
+              <Form.Control
+                type="search"
+                placeholder="Search..."
+                className="me-2"
+                aria-label="Search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <Button variant="outline-primary" type="submit">Search</Button>
+            </Form>
             
           </Navbar.Collapse>
         </Container>
