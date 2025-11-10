@@ -46,8 +46,10 @@ export default function Search() {
   return (
     <>
       <NavigationBar />
-      <Container style={{ marginTop: '64px' }}>
-        <h3 className="mt-2 mb-4 text-center">Search Results</h3>
+      <Container fluid className="pt-3" style={{ marginTop: '30px', minHeight: '100vh'}}>
+        <h3 className="mt-2 mb-4 text-center" style={{ marginTop: '16px' }}>
+          Search Results
+          </h3>
         {!term.trim() && <Alert variant="info">Enter a query in the search bar above.</Alert>}
         {loading && <div className="d-flex align-items-center"><Spinner animation="border" size="sm" className="me-2" /> Loading…</div>}
         {error && <Alert variant="danger">{error}</Alert>}
