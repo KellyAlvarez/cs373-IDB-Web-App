@@ -46,8 +46,8 @@ export function PharmacyInstance1() {
                 if (data.pharmacy_address) {
                     setFullAddress(data.pharmacy_address);
 
-                    const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.pharmacy_address)}`);
-                    const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.pharmacy_address)}`);
+                    const mapRes = await fetch(`http://localhost:8080/api/extapi/maps?address=${encodeURIComponent(data.pharmacy_address)}`);
+                    const streetRes = await fetch(`http://localhost:8080/api/extapi/street?address=${encodeURIComponent(data.pharmacy_address)}`);
                     const mapData = await mapRes.json();
                     const streetData = await streetRes.json();
 

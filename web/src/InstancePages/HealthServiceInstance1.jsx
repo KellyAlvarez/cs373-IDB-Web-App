@@ -47,8 +47,8 @@ export function HealthServiceInstance1() {
             const human = JSON.parse(parsed.human_address);
             data.street_address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
             setFullAddress(data.street_address);
-            const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.street_address)}`);
-            const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.street_address)}`);
+            const mapRes = await fetch(`http://localhost:8080/api/extapi/maps?address=${encodeURIComponent(data.street_address)}`);
+            const streetRes = await fetch(`http://localhost:8080/api/extapi/street?address=${encodeURIComponent(data.street_address)}`);
             const mapData = await mapRes.json();
             const streetData = await streetRes.json();
 

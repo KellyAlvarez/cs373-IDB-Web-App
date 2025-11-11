@@ -46,8 +46,8 @@ export function ClinicInstance1() {
                 
                 if (data.address) {
 
-                    const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.address)}`);
-                    const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.address)}`);
+                    const mapRes = await fetch(`http://localhost:8080/api/extapi/maps?address=${encodeURIComponent(data.address)}`);
+                    const streetRes = await fetch(`http://localhost:8080/api/extapi/street?address=${encodeURIComponent(data.address)}`);
                     const mapData = await mapRes.json();
                     const streetData = await streetRes.json();
                     setMapSrc(mapData.src);
