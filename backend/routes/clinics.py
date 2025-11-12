@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
-
+from sqlalchemy import or_, case
 from config import Config
 from db import init_db, get_session, get_engine, remove_session
 from models import Base, Clinic, Pharmacy, HealthService
@@ -82,6 +82,71 @@ def list_clinics():
         })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
+    
+@clinics_bp.get("/search_clinics")
+def search_all():
+    session = get_session()
+
+    try:
+        search_input = request.args.get("search_input")
+        if not search_input:
+            return jsonify({"error": "Please provide a search term"}), 400
+
+        words = search_input.strip().split()
+        phrase = f"%{search_input.strip()}%"
+
+
+        relevance_clinic = case(
+            (
+                Clinic.name.ilike(phrase), 3
+            ),
+            (
+                or_(*[Clinic.name.ilike(f"%{w}%") for w in words]), 2
+            ),
+            else_=1
+        )
+
+        search_clinics = session.query(Clinic)\
+            .filter(
+                or_(
+                    Clinic.name.ilike(phrase),
+                    *[Clinic.name.ilike(f"%{w}%") for w in words],
+                    Clinic.address.ilike(phrase),
+                    *[Clinic.address.ilike(f"%{w}%") for w in words],
+                    Clinic.city.ilike(phrase),
+                    *[Clinic.city.ilike(f"%{w}%") for w in words],
+                    Clinic.state.ilike(phrase),
+                    *[Clinic.state.ilike(f"%{w}%") for w in words],
+                    Clinic.zip.ilike(phrase),
+                    *[Clinic.zip.ilike(f"%{w}%") for w in words],
+                    Clinic.license_type.ilike(phrase),
+                    *[Clinic.license_type.ilike(f"%{w}%") for w in words]
+                )
+            ).order_by(relevance_clinic.desc()).all()
+
+        clinic_data = [
+            {
+                "id": c.id,
+                "name": c.name,
+                "clinic_city": c.city,
+                "clinic_state": c.state,
+                "clinic_zip": c.zip,
+                "clinic_license_type": c.license_type,
+            }
+            for c in search_clinics
+        ]
+
+        return jsonify({
+            "query": search_input,
+            "clinics": clinic_data,
+        })
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        remove_session()
+
 
 
 @clinics_bp.get("/<int:clinic_id>")
@@ -181,6 +246,9 @@ def sync():
 
     scrap_clinic_data(session) 
     return jsonify({"message" : "yayy!"}), 201
+
+
+
 
 
 

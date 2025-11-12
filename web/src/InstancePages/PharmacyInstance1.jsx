@@ -22,11 +22,11 @@ export function PharmacyInstance1() {
     useEffect(() => {
         const fetchPharmacy = async () => {
             try {
-                const res = await fetch(`/api/pharmacies/${id}`);
+                const res = await fetch(`http://localhost:8080/api/pharmacies/${id}`);
                 if (!res.ok) throw new Error("Failed to fetch pharmacy");
-                const res1 = await fetch(`/api/pharmacies/${id}/closest_clinics`);
+                const res1 = await fetch(`http://localhost:8080/api/pharmacies/${id}/closest_clinics`);
                 if (!res1.ok) throw new Error("Failed to fetch clinics");
-                const res2 = await fetch(`/api/pharmacies/${id}/closest_services`);
+                const res2 = await fetch(`http://localhost:8080/api/pharmacies/${id}/closest_services`);
                 if (!res2.ok) throw new Error("Failed to fetch services");
                 
                 const data = await res.json();
@@ -46,8 +46,8 @@ export function PharmacyInstance1() {
                 if (data.pharmacy_address) {
                     setFullAddress(data.pharmacy_address);
 
-                    const mapRes = await fetch(`/api/extapi/maps?address=${encodeURIComponent(data.pharmacy_address)}`);
-                    const streetRes = await fetch(`/api/extapi/street?address=${encodeURIComponent(data.pharmacy_address)}`);
+                    const mapRes = await fetch(`http://localhost:8080/api/extapi/maps?address=${encodeURIComponent(data.pharmacy_address)}`);
+                    const streetRes = await fetch(`http://localhost:8080/api/extapi/street?address=${encodeURIComponent(data.pharmacy_address)}`);
                     const mapData = await mapRes.json();
                     const streetData = await streetRes.json();
 

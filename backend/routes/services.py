@@ -1,8 +1,7 @@
 from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
-
-
+from sqlalchemy import or_, case
 from config import Config
 from db import init_db, get_session, get_engine, remove_session
 import requests
@@ -93,6 +92,65 @@ def list_health_services():
         })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
+    
+@services_bp.get("/search_services")
+def search_all():
+    session = get_session()
+
+    try:
+        search_input = request.args.get("search_input")
+        if not search_input:
+            return jsonify({"error": "Please provide a search term"}), 400
+
+        words = search_input.strip().split()
+        phrase = f"%{search_input.strip()}%"
+
+
+        relevance_service = case(
+            (
+                HealthService.facility_name.ilike(phrase), 3  # full phrase match
+            ),
+            (
+                or_(*[HealthService.facility_name.ilike(f"%{w}%") for w in words]), 2  # all words individually
+            ),
+            else_=1  # partial/single match
+        )
+
+        search_services = session.query(HealthService)\
+            .filter(
+                or_(
+                    HealthService.facility_name.ilike(phrase),
+                    *[HealthService.facility_name.ilike(f"%{w}%") for w in words],
+                    HealthService.street_address.ilike(phrase),
+                    *[HealthService.street_address.ilike(f"%{w}%") for w in words],
+                    HealthService.zip_code.ilike(phrase),
+                    *[HealthService.zip_code.ilike(f"%{w}%") for w in words]
+                )
+            ).order_by(relevance_service.desc()).all()
+
+        service_data = [
+            {
+                "id": hs.id,
+                "name": hs.facility_name,
+                "street_address": hs.street_address,
+                "zip_code": hs.zip_code,
+                "hours": hs.hours,
+                "website": hs.website,
+                "phone_number": hs.phone_number,
+            }
+            for hs in search_services
+        ]
+
+        return jsonify({
+            "query": search_input,
+            "services": service_data,
+        })
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        remove_session()
 
 
 # get one health service instance by id
@@ -118,6 +176,9 @@ def get_service_by_id(id):
         return jsonify({"error": str(e)}), 500
     finally:
         remove_session()
+
+
+
 
 
 
