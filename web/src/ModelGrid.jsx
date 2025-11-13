@@ -1,7 +1,7 @@
 import { Row, Col, Card, Badge } from 'react-bootstrap'
 import "./ModelPages.css"; 
-import React from 'react'
 import { useNavigate } from "react-router-dom";
+import React from "react";
 
 /**
  * HighlightText - highlights search term within text
@@ -80,12 +80,14 @@ function HighlightedContent({ children, searchTerm }) {
  * - instanceBasePath: string (e.g., "/clinics")
  * - note: extra small text (e.g., "Filtering/sorting coming in Phase III")
  * - searchTerm: string (optional) - if provided, highlights matching text
+ * - useDynamicPath: boolean (optional) - if true, uses item.basePath instead of instanceBasePath
  */
-export default function ModelGrid({ title, totalLabel, items, columns, instanceBasePath, note, searchTerm }) {
+export default function ModelGrid({ title, totalLabel, items, columns, instanceBasePath, note, searchTerm, useDynamicPath }) {
   const navigate = useNavigate(); 
 
-  const handleClick = (id) => {
-    navigate(`${instanceBasePath}/${id}`);
+  const handleClick = (item) => {
+    const path = useDynamicPath ? `${item.basePath}/${item.id}` : `${instanceBasePath}/${item.id}`;
+    navigate(path);
   };
 
   return (
@@ -103,7 +105,7 @@ export default function ModelGrid({ title, totalLabel, items, columns, instanceB
       <Row className="g-4">
         {items.map((item) => (
           <Col key={item.id} xs={12} sm={6} lg={4}>
-            <Card onClick={() => handleClick(item.id)} className="h-100 model-card">
+            <Card onClick={() => handleClick(item)} className="h-100 model-card">
               <Card.Body>
                 <Card.Title className="model-title">
                   <HighlightText text={item.name} searchTerm={searchTerm} />

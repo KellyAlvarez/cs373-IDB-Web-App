@@ -98,7 +98,7 @@ export default function SearchResultsPage() {
 
             setLoading(true);
             try {
-                const response = await axios.get(`/api/search_api/search?search_by=${encodeURIComponent(searchTerm)}&page=${page}`);
+                const response = await axios.get(`http://localhost:8080/api/search_api/search?search_by=${encodeURIComponent(searchTerm)}&page=${page}`);
                 
                 // Combine all results with type tags and appropriate base paths
                 const services = (response.data.services || []).map(s => ({
@@ -169,6 +169,7 @@ export default function SearchResultsPage() {
                     instanceBasePath=""
                     note=""
                     searchTerm={searchTerm}
+                    useDynamicPath={true}
                 />
             )}
 
