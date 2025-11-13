@@ -153,7 +153,7 @@ def search_all():
                     "pharmacy_delivers": p.pharmacy_delivers,
                     "pharmacy_medicaid": p.pharmacy_medicaid,
                 }
-                for p in pharmacies_for_page.offset(offset).limit(remaining).all()
+                for p in pharmacies_query.offset(offset).limit(remaining).all()
             ]
 
         return jsonify({
