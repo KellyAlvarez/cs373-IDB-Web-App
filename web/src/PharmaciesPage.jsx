@@ -62,7 +62,7 @@ export default function PharmaciesPage() {
             setPage(1); 
             params.page = page; 
 
-            const response = await axios.get("http://localhost:8080/api/pharmacies/", { params });
+            const response = await axios.get("/api/pharmacies/", { params });
             setPharmacies(response.data.pharmacies || []);
             setNumpages(response.data.num_pages)
 
@@ -77,7 +77,7 @@ export default function PharmaciesPage() {
   useEffect(() => {
     async function fetchPharmacies() {
       try {
-        const response = await axios.get(`http://localhost:8080/api/pharmacies?page=${page}`);
+        const response = await axios.get(`/api/pharmacies?page=${page}`);
         setPharmacies(response.data.pharmacies || []);
         setNumpages(response.data.num_pages)
         console.log(response)

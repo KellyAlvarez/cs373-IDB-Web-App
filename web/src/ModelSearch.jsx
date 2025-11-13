@@ -23,7 +23,7 @@ export default function SearchResultsPage() {
     // Configuration for different model types
     const modelConfig = {
         clinics: {
-            endpoint: `http://localhost:8080/api/clinics/search_clinics`,
+            endpoint: `/api/clinics/search_clinics`,
             title: "Clinics",
             basePath: "/clinic",
             backPath: "/clinics",
@@ -37,7 +37,7 @@ export default function SearchResultsPage() {
             ]
         },
         pharmacies: {
-            endpoint: `http://localhost:8080/api/pharmacies/search_pharmacies`,
+            endpoint: `/api/pharmacies/search_pharmacies`,
             title: "Pharmacies",
             basePath: "/pharmacy",
             backPath: "/pharmacies",
@@ -52,7 +52,7 @@ export default function SearchResultsPage() {
             ]
         },
         services: {
-            endpoint: `http://localhost:8080/api/services/search_services`,
+            endpoint: `/api/services/search_services`,
             title: "Health Services",
             basePath: "/service",
             backPath: "/services",

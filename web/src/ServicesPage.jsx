@@ -55,7 +55,7 @@ export default function ServicesPage() {
             setPage(1); 
             params.page = page; 
 
-            const response = await axios.get("http://localhost:8080/api/services/", { params });
+            const response = await axios.get("/api/services/", { params });
             setServices(response.data.health_services || []);
             setNumpages(response.data.num_pages)
             handleClose(); // close modal after fetch
@@ -101,7 +101,7 @@ export default function ServicesPage() {
     useEffect(() => {
         async function fetchServices() {
             try {
-                const response = await axios.get(`http://localhost:8080/api/services?page=${page}`);
+                const response = await axios.get(`/api/services?page=${page}`);
                 setServices(response.data.health_services || []);
                 setNumpages(response.data.num_pages)
                 console.log(response)

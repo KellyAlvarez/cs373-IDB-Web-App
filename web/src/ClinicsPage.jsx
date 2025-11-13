@@ -62,7 +62,7 @@ export default function ClinicsPage() {
             setPage(1); 
             params.page = page; 
 
-            const response = await axios.get("http://localhost:8080/api/clinics/", { params });
+            const response = await axios.get("/api/clinics/", { params });
             setClinics(response.data.clinics || []);
             setNumpages(response.data.num_pages)
 
@@ -78,7 +78,7 @@ export default function ClinicsPage() {
         async function fetchClinics() {
             setLoading(true);
             try {
-                const response = await axios.get(`http://localhost:8080/api/clinics?page=${page}`);
+                const response = await axios.get(`/api/clinics?page=${page}`);
                 setClinics(response.data.clinics || []);
                 setNumpages(response.data.num_pages)
                 console.log(response)
