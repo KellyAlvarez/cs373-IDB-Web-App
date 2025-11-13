@@ -5,10 +5,11 @@ import PaginationComponent from "./src/PaginationComponent";
 import PharmaciesPage from "/src/PharmaciesPage";
 import ClinicsPage from "/src/ClinicsPage";
 import ServicesPage from "/src/ServicesPage";
+import ModelSearch from "/src/ModelSearch";
+import Search from "/src/Search";
 import "@testing-library/jest-dom";
 import axios from "axios";
-import { MemoryRouter } from "react-router-dom";
-
+import { MemoryRouter, useLocation } from "react-router-dom";
 
 // Mock axios
 jest.mock("axios", () => ({
@@ -19,6 +20,8 @@ jest.mock("axios", () => ({
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
   useNavigate: () => jest.fn(),
+  useLocation: jest.fn(() => ({ search: "" })),
+  useSearchParams: jest.fn(() => [new URLSearchParams("?q=test&type=clinics")]),
 }));
 
 // Pagination Tests
@@ -189,5 +192,224 @@ test("ClinicsPage shows error on API failure", async () => {
   await waitFor(() => {
     // Look for text that indicates empty list
     expect(screen.getByText(/Total\s+Clinics\s*:\s*0/i)).toBeInTheDocument();
+  });
+});
+
+
+// Phase III tests 
+
+
+// Model search tests
+test("ModelSearch handles no results found", async () => {
+  axios.get.mockResolvedValueOnce({ data: { clinics: [] } });
+
+  render(
+    <MemoryRouter initialEntries={["/searchmodel?q=nomatch&type=clinics"]}>
+      <ModelSearch />
+    </MemoryRouter>
+  );
+
+  await waitFor(() => expect(screen.getByText(/No results found/i)).toBeInTheDocument());
+});
+
+test("ModelSearch shows error alert on API failure", async () => {
+  axios.get.mockRejectedValueOnce({ message: "Network Error" });
+
+  render(
+    <MemoryRouter initialEntries={["/searchmodel?q=broken&type=clinics"]}>
+      <ModelSearch />
+    </MemoryRouter>
+  );
+
+  await waitFor(() => expect(screen.getByText(/Error: Network Error/i)).toBeInTheDocument());
+});
+
+test("ModelSearch shows correct header and back button", async () => {
+  axios.get.mockResolvedValueOnce({ data: { clinics: [] } });
+
+  render(
+    <MemoryRouter initialEntries={["/searchmodel?q=health&type=clinics"]}>
+      <ModelSearch />
+    </MemoryRouter>
+  );
+
+  await waitFor(() => {
+    expect(screen.getByRole("heading", { name: /Search Results: Clinics/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Back to Clinics/i })).toBeInTheDocument();
+  });
+});
+
+
+// ClinicsPage filter
+test("ClinicsPage applies filters correctly and calls API with selected params", async () => {
+  axios.get.mockResolvedValueOnce({ data: { clinics: [], num_pages: 1 } }); // initial fetch
+  axios.get.mockResolvedValueOnce({ data: { clinics: [{ name: "Austin Health" }], num_pages: 1 } }); // filtered fetch
+
+  render(
+    <MemoryRouter>
+      <ClinicsPage />
+    </MemoryRouter>
+  );
+
+  await waitFor(() => expect(axios.get).toHaveBeenCalled());
+
+  fireEvent.click(screen.getByText("Apply Filters"));
+  const cityInput = screen.getByText("Enter City").nextElementSibling;
+  const stateInput = screen.getByText("Enter State").nextElementSibling;
+  fireEvent.change(cityInput, { target: { value: "Austin" } });
+  fireEvent.change(stateInput, { target: { value: "TX" } });
+  fireEvent.click(screen.getByText("Save Changes"));
+
+  await waitFor(() => {
+    expect(axios.get).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/clinics\/$/),
+      expect.objectContaining({
+        params: expect.objectContaining({ city: "Austin", state: "TX", page: 1 }),
+      })
+    );
+  });
+
+  const results = await screen.findAllByText(/Austin Health/i);
+  expect(results.length).toBeGreaterThan(0);
+});
+
+test("ClinicsPage sorts clinics by name when switch is enabled", async () => {
+  axios.get.mockResolvedValueOnce({
+    data: {
+      clinics: [
+        { name: "Zeta Clinic", clinic_city: "Houston" },
+        { name: "Alpha Clinic", clinic_city: "Dallas" },
+      ],
+      num_pages: 1,
+    },
+  });
+
+  axios.get.mockResolvedValueOnce({
+    data: {
+      clinics: [
+        { name: "Alpha Clinic", clinic_city: "Dallas" },
+        { name: "Zeta Clinic", clinic_city: "Houston" },
+      ],
+      num_pages: 1,
+    },
+  });
+
+  render(
+    <MemoryRouter>
+      <ClinicsPage />
+    </MemoryRouter>
+  );
+
+  await waitFor(() => screen.getByText("Zeta Clinic"));
+
+
+  fireEvent.click(screen.getByText("Apply Filters"));
+  const sortSwitch = screen.getByRole("checkbox", { name: /Sort by name/i });
+  fireEvent.click(sortSwitch);
+  fireEvent.click(screen.getByText("Save Changes"));
+
+  await waitFor(() => {
+    expect(axios.get).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/clinics\/$/),
+      expect.objectContaining({
+        params: expect.objectContaining({ sort_by_name: "asc" }),
+      })
+    );
+  });
+
+  const names = screen
+    .getAllByText(/Clinic$/i, { selector: ".model-title" })
+    .map((el) => el.textContent);
+
+  expect(names).toEqual(["Alpha Clinic", "Zeta Clinic"]);
+});
+
+
+// Search all tests
+test("renders message when no search term provided", async () => {
+  axios.get.mockResolvedValueOnce({ data: { services: [], clinics: [], pharmacies: [], total: 0 } });
+
+  render(
+    <MemoryRouter initialEntries={["/search"]}>
+      <Search />
+    </MemoryRouter>
+  );
+
+  await waitFor(() => expect(screen.queryByText(/Loading/i)).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText(/Showing 0 of 0 results/i)).toBeInTheDocument());
+
+});
+
+
+describe("Search component", () => {
+  test("renders combined search results correctly with axios", async () => {
+    axios.get.mockResolvedValueOnce({
+      data: {
+        services: [
+          {
+            name: "Wellness Center",
+            street_address: JSON.stringify({
+              human_address: JSON.stringify({
+                address: "10 Park Ave",
+                city: "Austin",
+                state: "TX",
+                zip: "73301",
+              }),
+            }),
+            zip_code: "73301",
+            hours: "9–5",
+            website: JSON.stringify({ url: "https://wellness.com" }),
+            phone_number: "555-1010",
+          },
+        ],
+        clinics: [
+          {
+            name: "Austin Clinic",
+            clinic_city: "Austin",
+            clinic_state: "TX",
+            clinic_zip: "73301",
+            clinic_license_type: "FQHC",
+          },
+        ],
+        pharmacies: [
+          {
+            pharmacy_name: "Austin Pharmacy",
+            pharmacy_address: "101 Main St",
+            pharmacy_zip: "73301",
+            pharmacy_delivers: "Yes",
+            pharmacy_medicaid: "Yes",
+            pharmacy_county: "Travis",
+          },
+        ],
+        total: 3,
+        num_pages: 1,
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/search?q=austin"]}>
+        <Search />
+      </MemoryRouter>
+    );
+
+    // const resultsParagraph = await screen.findAllByText((content, element) =>
+    //   element.textContent.includes("Showing") && element.textContent.includes("austin")
+    // );
+    // expect(resultsParagraph[0]).toBeInTheDocument();
+
+    const wellnessElements = await screen.findAllByText((content, element) =>
+      element.textContent.includes("Wellness Center")
+    );
+    expect(wellnessElements[0]).toBeInTheDocument();
+
+    const clinicElements = await screen.findAllByText((content, element) =>
+      element.textContent.includes("Austin Clinic")
+    );
+    expect(clinicElements[0]).toBeInTheDocument();
+
+    const pharmacyElements = await screen.findAllByText((content, element) =>
+      element.textContent.includes("Austin Pharmacy")
+    );
+    expect(pharmacyElements[0]).toBeInTheDocument();
   });
 });
