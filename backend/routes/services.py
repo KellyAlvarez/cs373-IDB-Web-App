@@ -105,6 +105,9 @@ def search_all():
         words = search_input.strip().split()
         phrase = f"%{search_input.strip()}%"
 
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
+
 
         relevance_service = case(
             (
@@ -126,7 +129,16 @@ def search_all():
                     HealthService.zip_code.ilike(phrase),
                     *[HealthService.zip_code.ilike(f"%{w}%") for w in words]
                 )
-            ).order_by(relevance_service.desc()).all()
+            ).order_by(relevance_service.desc())
+        
+
+        total = search_services.count()
+        num_pages = 0 
+        if total%page_size == 0:
+            num_pages = total // page_size
+        else:
+            num_pages = total // page_size + 1
+        rows = search_services.offset((page - 1) * page_size).limit(page_size).all()
 
         service_data = [
             {
@@ -138,13 +150,17 @@ def search_all():
                 "website": hs.website,
                 "phone_number": hs.phone_number,
             }
-            for hs in search_services
+            for hs in rows
         ]
 
         return jsonify({
-            "query": search_input,
+            "page": page,
+            "page_size": page_size,
+            "total": total,
             "services": service_data,
+            "num_pages": num_pages
         })
+
 
     except SQLAlchemyError as e:
         session.rollback()

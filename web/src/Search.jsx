@@ -1,104 +1,184 @@
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import NavigationBar from './NavigationBar.jsx';
-import { Container, Row, Col, Card, Spinner, Alert } from 'react-bootstrap';
+import ModelGrid from "./ModelGrid.jsx";
+import "./ModelPages.css";
+import NavigationBar from "./NavigationBar.jsx"
+import PaginationComponent from "./PaginationComponent.jsx";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { useSearchParams } from "react-router-dom";
 
-function useQueryParam(name) {
-  const { search } = useLocation();
-  return new URLSearchParams(search).get(name);
-}
+export default function SearchResultsPage() {
+    const [searchParams] = useSearchParams();
+    
+    const searchTerm = searchParams.get('q') || '';
 
-export default function Search() {
-  const term = useQueryParam('q') || '';
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [results, setResults] = useState({ services: [], clinics: [], pharmacies: [] });
+    const [results, setResults] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [page, setPage] = useState(1);
+    const [numPages, setNumPages] = useState(1);
+    const [total, setTotal] = useState(0);
 
-  useEffect(() => {
-    if (!term.trim()) return; // nothing to search
-    let abort = false;
-    async function runSearch() {
-      setLoading(true);
-      setError('');
-      try {
-        const resp = await fetch(`/api/search_api/search?search_by=${encodeURIComponent(term)}`);
-        if (!resp.ok) {
-          throw new Error(`Search failed (${resp.status})`);
+    // Universal columns that work for all types
+    const columns = [
+        { render: (it) => {
+            // Display name based on type
+            const name = it.name || it.pharmacy_name || it.facility_name;
+            const label = it.type === 'clinic' ? 'Clinic Name' : 
+                         it.type === 'pharmacy' ? 'Pharmacy Name' : 
+                         'Facility Name';
+            return <>{label}: {name}</>;
+        }},
+        { render: (it) => {
+            // Display address based on type
+            if (it.type === 'service') {
+                let address = "N/A";
+                try {
+                    const parsed = JSON.parse(it.street_address);
+                    const human = JSON.parse(parsed.human_address);
+                    address = [human.address, human.city, human.state, human.zip].filter(Boolean).join(", ");
+                } catch (err) {
+                    console.warn("Error parsing address:", err);
+                }
+                return <>Address: {address}</>;
+            }
+            if (it.type === 'clinic') {
+                return <>Location: {it.clinic_city}, {it.clinic_state}</>;
+            }
+            if (it.type === 'pharmacy') {
+                return <>Address: {it.pharmacy_address}</>;
+            }
+        }},
+        { render: (it) => {
+            // Display zip code
+            const zip = it.clinic_zip || it.pharmacy_zip || it.zip_code;
+            return <>Zip Code: {zip}</>;
+        }},
+        { render: (it) => {
+            // Display type-specific info
+            if (it.type === 'clinic') {
+                return <>License Type: {it.clinic_license_type}</>;
+            }
+            if (it.type === 'pharmacy') {
+                return <>Delivers: {it.pharmacy_delivers} | Medicaid: {it.pharmacy_medicaid}</>;
+            }
+            if (it.type === 'service') {
+                return <>Hours: {it.hours}</>;
+            }
+        }},
+        { render: (it) => {
+            // Display additional info
+            if (it.type === 'pharmacy') {
+                return <>County: {it.pharmacy_county}</>;
+            }
+            if (it.type === 'service') {
+                let url = null;
+                try {
+                    const parsed = JSON.parse(it.website);
+                    url = parsed.url;
+                } catch (err) {
+                    console.warn("Error parsing website:", err);
+                    url = it.website;
+                }
+                return url && url !== "No website available" ? 
+                    <>Website: <a href={url} target="_blank" rel="noopener noreferrer">{url}</a></> : 
+                    <>Phone: {it.phone_number}</>;
+            }
+            if (it.type === 'clinic') {
+                return <>State: {it.clinic_state}</>;
+            }
+        }}
+    ];
+
+    useEffect(() => {
+        async function fetchResults() {
+            if (!searchTerm) {
+                setLoading(false);
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const response = await axios.get(`http://localhost:8080/api/search_api/search?search_by=${encodeURIComponent(searchTerm)}&page=${page}`);
+                
+                // Combine all results with type tags and appropriate base paths
+                const services = (response.data.services || []).map(s => ({
+                    ...s,
+                    type: 'service',
+                    basePath: '/service'
+                }));
+                
+                const clinics = (response.data.clinics || []).map(c => ({
+                    ...c,
+                    type: 'clinic',
+                    basePath: '/clinic'
+                }));
+                
+                const pharmacies = (response.data.pharmacies || []).map(p => ({
+                    ...p,
+                    type: 'pharmacy',
+                    basePath: '/pharmacy'
+                }));
+
+                // Combine all results
+                const allResults = [...services, ...clinics, ...pharmacies];
+                
+                setResults(allResults);
+                setNumPages(response.data.num_pages || 1);
+                setTotal(response.data.total || 0);
+                console.log(response);
+            } catch (err) {
+                setError(err.response?.data?.error || err.message);
+            } finally {
+                setLoading(false);
+            }
         }
-        const data = await resp.json();
-        if (!abort) {
-          setResults({
-            services: data.services || [],
-            clinics: data.clinics || [],
-            pharmacies: data.pharmacies || []
-          });
-        }
-      } catch (e) {
-        if (!abort) setError(e.message || 'Search failed');
-      } finally {
-        if (!abort) setLoading(false);
-      }
-    }
-    runSearch();
-    return () => { abort = true; };
-  }, [term]);
+        fetchResults();
+    }, [searchTerm, page]);
 
-  return (
-    <>
-      <NavigationBar />
-      <Container fluid className="pt-3" style={{ marginTop: '30px', minHeight: '100vh'}}>
-        <h3 className="mt-2 mb-4 text-center" style={{ marginTop: '16px' }}>
-          Search Results
-          </h3>
-        {!term.trim() && <Alert variant="info">Enter a query in the search bar above.</Alert>}
-        {loading && <div className="d-flex align-items-center"><Spinner animation="border" size="sm" className="me-2" /> Loading…</div>}
-        {error && <Alert variant="danger">{error}</Alert>}
-        {term.trim() && !loading && !error && (
-          <>
-            <Section title="Health Services" items={results.services} emptyText="No services found." type="service" />
-            <Section title="Clinics" items={results.clinics} emptyText="No clinics found." type="clinic" />
-            <Section title="Pharmacies" items={results.pharmacies} emptyText="No pharmacies found." type="pharmacy" />
-          </>
-        )}
-      </Container>
-    </>
-  );
-}
+    return (
+        <>
+            <NavigationBar />
 
-function Section({ title, items, emptyText, type }) {
-  return (
-    <div className="mb-5">
-      <h2 className="fs-4 mb-3">{title} <small className="text-muted">({items.length})</small></h2>
-      {items.length === 0 && <p className="text-muted fst-italic">{emptyText}</p>}
-      <Row xs={1} md={2} lg={3} className="g-3">
-        {items.map(item => (
-          <Col key={`${type}-${item.id}`}>
-            <Card className="h-100">
-              <Card.Body>
-                <Card.Title className="fs-6 mb-2">{item.name}</Card.Title>
-                {type === 'service' && (
-                  <>
-                    <small className="d-block text-secondary">{item.street_address}</small>
-                    <small className="d-block">{item.zip_code}</small>
-                  </>
-                )}
-                {type === 'clinic' && (
-                  <>
-                    <small className="d-block text-secondary">{item.clinic_city}, {item.clinic_state}</small>
-                    <small className="d-block">{item.clinic_zip}</small>
-                  </>
-                )}
-                {type === 'pharmacy' && (
-                  <>
-                    <small className="d-block text-secondary">{item.pharmacy_address}</small>
-                    <small className="d-block">{item.pharmacy_zip}</small>
-                  </>
-                )}
-              </Card.Body>
-            </Card>
-          </Col>
-        ))}
-      </Row>
-    </div>
-  );
+            <div className="bg-primary text-white py-4 mb-4 text-center rounded" style={{ marginTop: "30px" }}>
+                <h1 className="mb-0">Search Results</h1>
+                <p className="mb-0">
+                    {searchTerm ? `Showing ${results.length} of ${total} results for "${searchTerm}"` : 'Please enter a search term'}
+                </p>
+            </div>
+
+            {loading && <div className="text-center py-4">Loading...</div>}
+            
+            {error && (
+                <div className="alert alert-danger" role="alert">
+                    Error: {error}
+                </div>
+            )}
+
+            {!loading && !error && total === 0 && searchTerm && (
+                <div className="alert alert-info" role="alert">
+                    No results found for "{searchTerm}"
+                </div>
+            )}
+
+            {!loading && !error && results.length > 0 && (
+                <ModelGrid
+                    title="All Results"
+                    totalLabel="Results"
+                    items={results}
+                    columns={columns}
+                    instanceBasePath=""
+                    note=""
+                    searchTerm={searchTerm}
+                />
+            )}
+
+            {!loading && !error && total > 0 && (
+                <PaginationComponent
+                    currentPage={page}
+                    totalPages={numPages}
+                    onPageChange={setPage}
+                />
+            )}
+        </>
+    );
 }

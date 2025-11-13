@@ -117,6 +117,10 @@ def search_all():
         search_input = request.args.get("search_input")
         if not search_input:
             return jsonify({"error": "Please provide a search term"}), 400
+        
+
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
 
         words = search_input.strip().split()
         phrase = f"%{search_input.strip()}%"
@@ -145,7 +149,15 @@ def search_all():
                     Pharmacy.pharmacy_medicaid.ilike(phrase),
                     *[Pharmacy.pharmacy_medicaid.ilike(f"%{w}%") for w in words]
                 )
-            ).order_by(relevance_pharmacy.desc()).all()
+            ).order_by(relevance_pharmacy.desc())
+        
+        total = search_pharmacies.count()
+        num_pages = 0 
+        if total%page_size == 0:
+            num_pages = total // page_size
+        else:
+            num_pages = total // page_size + 1
+        rows = search_pharmacies.offset((page - 1) * page_size).limit(page_size).all()
 
 
         pharmacy_data = [
@@ -159,12 +171,15 @@ def search_all():
                 "pharmacy_delivers": p.pharmacy_delivers,
                 "pharmacy_medicaid": p.pharmacy_medicaid,
             }
-            for p in search_pharmacies
+            for p in rows
         ]
 
         return jsonify({
-            "query": search_input,
-            "pharmacies": pharmacy_data
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "pharmacies": pharmacy_data,
+            "num_pages": num_pages
         })
 
     except SQLAlchemyError as e:

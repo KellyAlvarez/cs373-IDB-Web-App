@@ -1,6 +1,7 @@
 import ModelGrid from "./ModelGrid.jsx";
 import "./ModelPages.css";
 import NavigationBar from "./NavigationBar.jsx"
+import PaginationComponent from "./PaginationComponent.jsx";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -15,11 +16,14 @@ export default function SearchResultsPage() {
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [page, setPage] = useState(1);
+    const [numPages, setNumPages] = useState(1);
+    const [total, setTotal] = useState(0);
 
     // Configuration for different model types
     const modelConfig = {
         clinics: {
-            endpoint: `http://localhost:8080/api/clinics/search_clinics?search_input=${encodeURIComponent(searchTerm)}`,
+            endpoint: `http://localhost:8080/api/clinics/search_clinics`,
             title: "Clinics",
             basePath: "/clinic",
             backPath: "/clinics",
@@ -33,7 +37,7 @@ export default function SearchResultsPage() {
             ]
         },
         pharmacies: {
-            endpoint: `http://localhost:8080/api/pharmacies/search_pharmacies?search_input=${encodeURIComponent(searchTerm)}`,
+            endpoint: `http://localhost:8080/api/pharmacies/search_pharmacies`,
             title: "Pharmacies",
             basePath: "/pharmacy",
             backPath: "/pharmacies",
@@ -48,7 +52,7 @@ export default function SearchResultsPage() {
             ]
         },
         services: {
-            endpoint: `http://localhost:8080/api/services/search_services?search_input=${encodeURIComponent(searchTerm)}`,
+            endpoint: `http://localhost:8080/api/services/search_services`,
             title: "Health Services",
             basePath: "/service",
             backPath: "/services",
@@ -95,9 +99,16 @@ export default function SearchResultsPage() {
 
             setLoading(true);
             try {
-                const response = await axios.get(config.endpoint);
+                const response = await axios.get(config.endpoint, {
+                    params: {
+                        search_input: searchTerm,
+                        page: page
+                    }
+                });
                 const data = response.data[config.dataKey] || response.data || [];
                 setResults(data);
+                setNumPages(response.data.num_pages || 1);
+                setTotal(response.data.total || 0);
                 console.log(response);
             } catch (err) {
                 setError(err.response?.data?.error || err.message);
@@ -106,7 +117,7 @@ export default function SearchResultsPage() {
             }
         }
         fetchResults();
-    }, [searchTerm, type]);
+    }, [searchTerm, type, page]);
 
     const handleGoBack = () => {
         navigate(config.backPath);
@@ -119,7 +130,7 @@ export default function SearchResultsPage() {
             <div className="bg-primary text-white py-4 mb-4 text-center rounded" style={{ marginTop: "30px" }}>
                 <h1 className="mb-0">Search Results: {config.title}</h1>
                 <p className="mb-0">
-                    {searchTerm ? `Showing results for "${searchTerm}"` : 'Please enter a search term'}
+                    {searchTerm ? `Showing ${results.length} of ${total} results for "${searchTerm}"` : 'Please enter a search term'}
                 </p>
             </div>
 
@@ -144,15 +155,23 @@ export default function SearchResultsPage() {
             )}
 
             {!loading && !error && results.length > 0 && (
-                <ModelGrid
-                    title={config.title}
-                    totalLabel={config.title}
-                    items={results}
-                    columns={config.columns}
-                    instanceBasePath={config.basePath}
-                    note=""
-                    searchTerm={searchTerm}
-                />
+                <>
+                    <ModelGrid
+                        title={config.title}
+                        totalLabel={config.title}
+                        items={results}
+                        columns={config.columns}
+                        instanceBasePath={config.basePath}
+                        note=""
+                        searchTerm={searchTerm}
+                    />
+                    
+                    <PaginationComponent
+                        currentPage={page}
+                        totalPages={numPages}
+                        onPageChange={setPage}
+                    />
+                </>
             )}
         </>
     );

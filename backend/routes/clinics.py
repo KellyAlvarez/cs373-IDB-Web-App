@@ -95,34 +95,46 @@ def search_all():
         words = search_input.strip().split()
         phrase = f"%{search_input.strip()}%"
 
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
 
         relevance_clinic = case(
-            (
-                Clinic.name.ilike(phrase), 3
-            ),
-            (
-                or_(*[Clinic.name.ilike(f"%{w}%") for w in words]), 2
-            ),
+            (Clinic.name.ilike(phrase), 3),
+            (or_(*[Clinic.name.ilike(f"%{w}%") for w in words]), 2),
             else_=1
         )
 
-        search_clinics = session.query(Clinic)\
-            .filter(
-                or_(
-                    Clinic.name.ilike(phrase),
-                    *[Clinic.name.ilike(f"%{w}%") for w in words],
-                    Clinic.address.ilike(phrase),
-                    *[Clinic.address.ilike(f"%{w}%") for w in words],
-                    Clinic.city.ilike(phrase),
-                    *[Clinic.city.ilike(f"%{w}%") for w in words],
-                    Clinic.state.ilike(phrase),
-                    *[Clinic.state.ilike(f"%{w}%") for w in words],
-                    Clinic.zip.ilike(phrase),
-                    *[Clinic.zip.ilike(f"%{w}%") for w in words],
-                    Clinic.license_type.ilike(phrase),
-                    *[Clinic.license_type.ilike(f"%{w}%") for w in words]
-                )
-            ).order_by(relevance_clinic.desc()).all()
+        # Build the base query
+        base_query = session.query(Clinic).filter(
+            or_(
+                Clinic.name.ilike(phrase),
+                *[Clinic.name.ilike(f"%{w}%") for w in words],
+                Clinic.address.ilike(phrase),
+                *[Clinic.address.ilike(f"%{w}%") for w in words],
+                Clinic.city.ilike(phrase),
+                *[Clinic.city.ilike(f"%{w}%") for w in words],
+                Clinic.state.ilike(phrase),
+                *[Clinic.state.ilike(f"%{w}%") for w in words],
+                Clinic.zip.ilike(phrase),
+                *[Clinic.zip.ilike(f"%{w}%") for w in words],
+                Clinic.license_type.ilike(phrase),
+                *[Clinic.license_type.ilike(f"%{w}%") for w in words],
+            )
+        )
+
+        # Count total before limiting
+        total = base_query.count()
+
+        # Apply ordering, offset, and limit
+        rows = (
+            base_query
+            .order_by(relevance_clinic.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+            .all()
+        )
+
+        num_pages = (total + page_size - 1) // page_size  # cleaner integer ceiling
 
         clinic_data = [
             {
@@ -133,12 +145,15 @@ def search_all():
                 "clinic_zip": c.zip,
                 "clinic_license_type": c.license_type,
             }
-            for c in search_clinics
+            for c in rows
         ]
 
         return jsonify({
-            "query": search_input,
-            "clinics": clinic_data,
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "num_pages": num_pages,
+            "clinics": clinic_data
         })
 
     except SQLAlchemyError as e:
@@ -146,6 +161,7 @@ def search_all():
         return jsonify({"error": str(e)}), 500
     finally:
         remove_session()
+
 
 
 
