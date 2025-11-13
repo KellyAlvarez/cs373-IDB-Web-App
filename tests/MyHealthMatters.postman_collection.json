@@ -48,7 +48,7 @@
 								"clinics"
 							]
 						},
-						"description": "Description: Get all instances of clinics model that provide low-cost healthcare services. Clinics can be filtered by distance, insurance, cost, etc.\n\nParams:"
+						"description": "Description: Get all instances of clinics model that provide low-cost healthcare services. Clinics can be filtered by distance, insurance, cost, etc."
 					},
 					"response": [
 						{
@@ -121,7 +121,7 @@
 								"<int:clinic_id>"
 							]
 						},
-						"description": "Description: Get a specific instance of the clinics model.\n\nParams:"
+						"description": "Description: Get a specific instance of the clinics model."
 					},
 					"response": [
 						{
@@ -264,7 +264,37 @@
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "closest pharmacies",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/clinics/1/closest_pharmacies",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"clinics",
+										"1",
+										"closest_pharmacies"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"clinic_id\": 1,\r\n    \"closest_pharmacies\": {\r\n        \"CVS PHARMACY #05776\": 164,\r\n        \"CVS PHARMACY 06945\": 179,\r\n        \"GATESVILLE DRUG CO LTD\": 68\r\n    }\r\n}"
+						}
+					]
 				},
 				{
 					"name": "closest services",
@@ -305,7 +335,135 @@
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "closest services",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/clinics/1/closest_services",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"clinics",
+										"1",
+										"closest_services"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"clinic_id\": 1,\r\n    \"closest_services\": {\r\n        \"Elgin WIC Clinic\": 9,\r\n        \"Northwest WIC Clinic\": 15,\r\n        \"South Austin WIC Clinic\": 23\r\n    }\r\n}"
+						}
+					]
+				},
+				{
+					"name": "search clinics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has pagination fields\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property(\"page\");\r",
+									"    pm.expect(jsonData).to.have.property(\"page_size\");\r",
+									"    pm.expect(jsonData).to.have.property(\"total\");\r",
+									"    pm.expect(jsonData).to.have.property(\"num_pages\");\r",
+									"    pm.expect(jsonData).to.have.property(\"clinics\");\r",
+									"    pm.expect(jsonData.clinics).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Clinics have required fields\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    jsonData.clinics.forEach(function(clinic) {\r",
+									"        pm.expect(clinic).to.have.property(\"id\");\r",
+									"        pm.expect(clinic).to.have.property(\"name\");\r",
+									"        pm.expect(clinic).to.have.property(\"clinic_city\");\r",
+									"        pm.expect(clinic).to.have.property(\"clinic_state\");\r",
+									"        pm.expect(clinic).to.have.property(\"clinic_zip\");\r",
+									"        pm.expect(clinic).to.have.property(\"clinic_license_type\");\r",
+									"    });\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/clinics/search_clinics?search_input=austin",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"clinics",
+								"search_clinics"
+							],
+							"query": [
+								{
+									"key": "search_input",
+									"value": "austin"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "search clinics",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/clinics/search_clinics?search_input=Austin Regional Clinic - Wilson Parke",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"clinics",
+										"search_clinics"
+									],
+									"query": [
+										{
+											"key": "search_input",
+											"value": "Austin Regional Clinic - Wilson Parke"
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"clinics\": [\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78726\",\r\n            \"id\": 10,\r\n            \"name\": \"Austin Regional Clinic - Wilson Parke\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78741\",\r\n            \"id\": 49,\r\n            \"name\": \"CommUnityCare - Southeast Health & Wellness Center\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"MANOR\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78653\",\r\n            \"id\": 64,\r\n            \"name\": \"Austin Regional Clinic - Manor\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78741\",\r\n            \"id\": 69,\r\n            \"name\": \"Carousel Pediatrics - Riverside\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78735\",\r\n            \"id\": 67,\r\n            \"name\": \"CommUnityCare - Oakhill Health Center\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78752\",\r\n            \"id\": 65,\r\n            \"name\": \"People's Community Clinic\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78735\",\r\n            \"id\": 70,\r\n            \"name\": \"Austin Pediatrics\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"PFLUGERVILLE\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78660\",\r\n            \"id\": 56,\r\n            \"name\": \"CommUnityCare - Pflugerville Health Center\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78759\",\r\n            \"id\": 55,\r\n            \"name\": \"Capital Pediatric Group - North\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78758\",\r\n            \"id\": 54,\r\n            \"name\": \"Town North Medical & Health Clinic\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78753\",\r\n            \"id\": 52,\r\n            \"name\": \"Carousel Pediatrics - North Lamar\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78704\",\r\n            \"id\": 57,\r\n            \"name\": \"Austin Regional Clinic - South\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78732\",\r\n            \"id\": 48,\r\n            \"name\": \"Austin Diagnostic Clinic - Steiner Ranch\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78731\",\r\n            \"id\": 45,\r\n            \"name\": \"Austin Regional Clinic - Far West\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"Private\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78758\",\r\n            \"id\": 43,\r\n            \"name\": \"North Austin Pediatrics\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78702\",\r\n            \"id\": 41,\r\n            \"name\": \"CommUnityCare - East Austin Health Center\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78722\",\r\n            \"id\": 40,\r\n            \"name\": \"People's Community Clinic - Center for Women's Health\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78704\",\r\n            \"id\": 35,\r\n            \"name\": \"CommUnityCare - South Austin Health Center\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"FQHC\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78753\",\r\n            \"id\": 34,\r\n            \"name\": \"CommUnityCare - Rundberg Health Center\"\r\n        },\r\n        {\r\n            \"clinic_city\": \"AUSTIN\",\r\n            \"clinic_license_type\": \"N/A\",\r\n            \"clinic_state\": \"TX\",\r\n            \"clinic_zip\": \"78745\",\r\n            \"id\": 33,\r\n            \"name\": \"Austin Public Health - Far South Clinic\"\r\n        }\r\n    ],\r\n    \"num_pages\": 4,\r\n    \"page\": 1,\r\n    \"page_size\": 20,\r\n    \"total\": 71\r\n}"
+						}
+					]
 				}
 			],
 			"description": "Contains clinic-related endpoints."
@@ -409,14 +567,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{basePath}}/api/services/<int:clinic_id>",
+							"raw": "{{basePath}}/api/services/<int:service_id>",
 							"host": [
 								"{{basePath}}"
 							],
 							"path": [
 								"api",
 								"services",
-								"<int:clinic_id>"
+								"<int:service_id>"
 							]
 						},
 						"description": "Description: Gets a specific instance of the health services model.\n\nParams:"
@@ -555,19 +713,49 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{basePath}}/api/services/1/closest_pharmacies",
+							"raw": "{{basePath}}/api/services/<int:service_id>/closest_pharmacies",
 							"host": [
 								"{{basePath}}"
 							],
 							"path": [
 								"api",
 								"services",
-								"1",
+								"<int:service_id>",
 								"closest_pharmacies"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "closest pharmacies",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/services/1/closest_pharmacies",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"services",
+										"1",
+										"closest_pharmacies"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"closest_pharmacies\": {\r\n        \"BUDA DRUG STORE\": 72,\r\n        \"CVS PHARMACY #10139\": 61,\r\n        \"SANITARIUM DRUG COMPANY, INC\": 186\r\n    },\r\n    \"service_id\": 1\r\n}"
+						}
+					]
 				},
 				{
 					"name": "closest clinics",
@@ -596,19 +784,148 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{basePath}}/api/services/1/closest_clinics",
+							"raw": "{{basePath}}/api/services/<int:service_id>/closest_clinics",
 							"host": [
 								"{{basePath}}"
 							],
 							"path": [
 								"api",
 								"services",
-								"1",
+								"<int:service_id>",
 								"closest_clinics"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "closest clinics",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/services/1/closest_clinics",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"services",
+										"1",
+										"closest_clinics"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"closest_clinics\": {\r\n        \"Austin Regional Clinic - Manor\": 64,\r\n        \"CommUnityCare - Southeast Health & Wellness Center\": 49,\r\n        \"Southwest Pediatric Associates\": 37\r\n    },\r\n    \"service_id\": 1\r\n}"
+						}
+					]
+				},
+				{
+					"name": "search services",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has pagination fields\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property(\"page\");\r",
+									"    pm.expect(jsonData).to.have.property(\"page_size\");\r",
+									"    pm.expect(jsonData).to.have.property(\"total\");\r",
+									"    pm.expect(jsonData).to.have.property(\"num_pages\");\r",
+									"    pm.expect(jsonData).to.have.property(\"services\");\r",
+									"    pm.expect(jsonData.services).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Services have required fields\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    jsonData.services.forEach(function(service) {\r",
+									"        pm.expect(service).to.have.property(\"id\");\r",
+									"        pm.expect(service).to.have.property(\"name\");\r",
+									"        pm.expect(service).to.have.property(\"street_address\");\r",
+									"        pm.expect(service).to.have.property(\"zip_code\");\r",
+									"        pm.expect(service).to.have.property(\"hours\");\r",
+									"        pm.expect(service).to.have.property(\"website\");\r",
+									"        pm.expect(service).to.have.property(\"phone_number\");\r",
+									"    });\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/services/search_services?search_input=austin",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"services",
+								"search_services"
+							],
+							"query": [
+								{
+									"key": "search_input",
+									"value": "austin"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "search services",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/services/search_services?search_input=austin",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"services",
+										"search_services"
+									],
+									"query": [
+										{
+											"key": "search_input",
+											"value": "austin"
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"num_pages\": 2,\r\n    \"page\": 1,\r\n    \"page_size\": 20,\r\n    \"services\": [\r\n        {\r\n            \"hours\": \"Monday toThursday 8am to 6pm; Friday 8am to noon\",\r\n            \"id\": 5,\r\n            \"name\": \"East Austin Neighborhood Center\",\r\n            \"phone_number\": \"512-972-6650\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.259718\\\", \\\"longitude\\\": \\\"-97.727464\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"211 Comal St\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/east-austin-neighborhood-center\\\"}\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday to Thursday 8am to 6pm; closed 12noon to 1pm; Friday 8am to 12noon\",\r\n            \"id\": 8,\r\n            \"name\": \"East Austin WIC Clinic\",\r\n            \"phone_number\": \"512-972-4942\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.259745\\\", \\\"longitude\\\": \\\"-97.727356\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"211 Comal St.\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/east-austin-wic-clinic\\\"}\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday and Tuesday 7:30am to 7:00 p.m., closed noon to 1:00 p.m.; Wednesday and Thursday 7:30am to 4:30 pm, closed noon to 12:30 p.m.; (Closed second Wednesday of each month); Friday 7:30am to noon; Second Saturday of each month 8:00am to noon\",\r\n            \"id\": 23,\r\n            \"name\": \"South Austin WIC Clinic\",\r\n            \"phone_number\": \"512-972-4942\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.239252\\\", \\\"longitude\\\": \\\"-97.760073\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"2508 Durwood St.\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78704\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/south-austin-wic-clinic\\\"}\",\r\n            \"zip_code\": \"78704\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday to Thursday 8 a.m. to 6 p.m.; Friday 8 a.m. to noon\",\r\n            \"id\": 22,\r\n            \"name\": \"South Austin Neighborhood Center\",\r\n            \"phone_number\": \"512-972-6840\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.239254\\\", \\\"longitude\\\": \\\"-97.760064\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"2508 Durwood St.\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78704\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/south-austin-neighborhood-center\\\"}\",\r\n            \"zip_code\": \"78704\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday to Friday 8am to 6pm; Fridays 8am to noon\",\r\n            \"id\": 19,\r\n            \"name\": \"Rosewood-Zaragosa Neighborhood Center\",\r\n            \"phone_number\": \"512-972-6740\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.265355\\\", \\\"longitude\\\": \\\"-97.710555\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"2800 Webberville Road\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/rosewood-zaragosa-neighborhood-center\\\"}\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 32,\r\n            \"name\": \"Betty Dunkerley Health Campus, Building C\",\r\n            \"phone_number\": \"512-972-5000\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.251614\\\", \\\"longitude\\\": \\\"-97.690013\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop, Bulding C\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 31,\r\n            \"name\": \"Betty Dunkerley Campus Building H, Administrative Services \",\r\n            \"phone_number\": \"No phone number listed\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.253738\\\", \\\"longitude\\\": \\\"-97.689104\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop, Building H\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday - Thursday: 11 AM - 9 PM, Friday 11 AM - 6 PM, Saturday 10 AM - 4 PM, Sunday: Closed \",\r\n            \"id\": 30,\r\n            \"name\": \"Montopolis Recreation Community Center \",\r\n            \"phone_number\": \"12-978-2300\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.232386\\\", \\\"longitude\\\": \\\"-97.699893\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"1200 Montopolis Dr.\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78741\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78741\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 29,\r\n            \"name\": \"First Workers Day Labor Center \",\r\n            \"phone_number\": \"512-972-4100\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.308436\\\", \\\"longitude\\\": \\\"-97.711863\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"4916 N IH 35\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78751\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/online-form/first-workers-day-labor-job-request\\\"}\",\r\n            \"zip_code\": \"78751\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 28,\r\n            \"name\": \"Betty Dunkerley Campus, Building E \",\r\n            \"phone_number\": \"512-972-5000\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.252944\\\", \\\"longitude\\\": \\\"-97.690225\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop, Building E\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 27,\r\n            \"name\": \"AK Black Health Center \",\r\n            \"phone_number\": \"512-978-9740\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.333683\\\", \\\"longitude\\\": \\\"-97.698535\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"928 Blackson Avenue\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78752\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78752\"\r\n        },\r\n        {\r\n            \"hours\": \"Sunday - Saturday 7:00am to 7:00pm\",\r\n            \"id\": 26,\r\n            \"name\": \"Betty Dunkerley Health Campus Building B\",\r\n            \"phone_number\": \"512-972-5010\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.251305664000483\\\", \\\"longitude\\\": \\\"-97.69174879199966\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday and Tuesday 7:30 a.m. to 7 p.m., closed noon to 1 p.m.; Wednesday and Thursdays 7:30 a.m. to 4:30 p.m., closed noon to 12:30 p.m. (Closed second Wednesday of each month); Fridays 7:30am to noon; Second Saturday of each month 8 a.m. to noon\",\r\n            \"id\": 25,\r\n            \"name\": \"St. Johns WIC Clinic\",\r\n            \"phone_number\": \"512-972-4942\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.332635\\\", \\\"longitude\\\": \\\"-97.69335\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7500 Blessing Avenue\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78752\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/st-johns-wic-clinic\\\"}\",\r\n            \"zip_code\": \"78752\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday to Thursday 8 a.m. â 6 p.m.; Friday 8 a.m. to noon\",\r\n            \"id\": 24,\r\n            \"name\": \"St. John Community Center\",\r\n            \"phone_number\": \"512-972-5139\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.332632\\\", \\\"longitude\\\": \\\"-97.693348\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7500 Blessing Avenue\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78752\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/st-johns-community-center\\\"}\",\r\n            \"zip_code\": \"78752\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday and Wednesday 7:45am to 11:30am; Tuesday, Thursday, and Friday 7:45am to 4:30 pm\",\r\n            \"id\": 21,\r\n            \"name\": \"Rutherford Campus\",\r\n            \"phone_number\": \"512-978-0300\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.337078\\\", \\\"longitude\\\": \\\"-97.68114\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"1520 Rutherford Lane, Bldg 1\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78754\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"https://austintexas.gov/department/environmental-health-services\\\"}\",\r\n            \"zip_code\": \"78754\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday and Tuesday 7:30am to 7:00pm, closed 12 noon to 1:00p.m.; Wednesday and Thursday 7:30am to 4:30 pm, closed 12:00 noon to 12:30pm (Closed second Wednesday of each month); Friday 7:30am to 12:00 noon; Second Saturday of each month 8:00am to 12:00 noon\",\r\n            \"id\": 20,\r\n            \"name\": \"Rosewood-Zaragosa WIC Clinic\",\r\n            \"phone_number\": \"512-972-4942\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.265487\\\", \\\"longitude\\\": \\\"-97.71038\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"2800 Webberville Road\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/rosewood-zaragosa-wic-clinic\\\"}\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday to Thursday 8am to 6pm; Friday 8am to 12noon\",\r\n            \"id\": 2,\r\n            \"name\": \"Blackland Neighborhood Center\",\r\n            \"phone_number\": \"512-972-5790\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.280750365000472\\\", \\\"longitude\\\": \\\"-97.72245940699969\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"2005 Salina St\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78722\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78722\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday to Friday 8am to 5pm\",\r\n            \"id\": 18,\r\n            \"name\": \"RBJ Health Center \",\r\n            \"phone_number\": \"512-972-5400\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.25231\\\", \\\"longitude\\\": \\\"-97.733446\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"15 Waller Street\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/rbj-health-center\\\"}\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday 8am to 5pm, closed 12 noon to 12:30pm\",\r\n            \"id\": 16,\r\n            \"name\": \"Oak Hill WIC Clinic\",\r\n            \"phone_number\": \"512-972-4942\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.251475\\\", \\\"longitude\\\": \\\"-97.893723\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"8656 Hwy. 71 W, Building A Ste B\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78735\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/oak-hill-wic-clinic\\\"}\",\r\n            \"zip_code\": \"78735\"\r\n        },\r\n        {\r\n            \"hours\": \"Monday and Tuesday 7:30am to 7:00pm, closed 12 noon to 1:00pm; Wednesday and Thursday 7:30am to 7:00pm, closed 12 noon to 12:30pm (Closed second Wednesday of each month); Fridays 7:30am to 12 noon; Second Saturday of each month 8:00am to 12 noon\",\r\n            \"id\": 15,\r\n            \"name\": \"Northwest WIC Clinic\",\r\n            \"phone_number\": \"512-972-4942\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.365149\\\", \\\"longitude\\\": \\\"-97.716958\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"8701 Research Blvd, Suite A\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78758\\\\\\\"}\\\"}\",\r\n            \"website\": \"{\\\"url\\\": \\\"http://www.austintexas.gov/department/northwest-wic-clinic\\\"}\",\r\n            \"zip_code\": \"78758\"\r\n        }\r\n    ],\r\n    \"total\": 27\r\n}"
+						}
+					]
 				}
 			],
 			"description": "Contains health services-related endpoints."
@@ -851,19 +1168,49 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{basePath}}/api/pharmacies/1/closest_clinics",
+							"raw": "{{basePath}}/api/pharmacies/<int:clinic_id>/closest_clinics",
 							"host": [
 								"{{basePath}}"
 							],
 							"path": [
 								"api",
 								"pharmacies",
-								"1",
+								"<int:clinic_id>",
 								"closest_clinics"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "closest clinics",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/pharmacies/1/closest_clinics",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"pharmacies",
+										"1",
+										"closest_clinics"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"closest_clinics\": {\r\n        \"Austin Diagnostic Clinic - Cedar Bend\": 6,\r\n        \"Carousel Pediatrics - Riverside\": 69,\r\n        \"CommUnityCare - Oakhill Health Center\": 67\r\n    },\r\n    \"pharmacy_id\": 1\r\n}"
+						}
+					]
 				},
 				{
 					"name": "closest services",
@@ -892,19 +1239,149 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{basePath}}/api/pharmacies/1/closest_services",
+							"raw": "{{basePath}}/api/pharmacies/<int:clinic_id>/closest_services",
 							"host": [
 								"{{basePath}}"
 							],
 							"path": [
 								"api",
 								"pharmacies",
-								"1",
+								"<int:clinic_id>",
 								"closest_services"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "closest services",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/pharmacies/1/closest_services",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"pharmacies",
+										"1",
+										"closest_services"
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"closest_services\": {\r\n        \"Betty Dunkerley Campus, Building E \": 28,\r\n        \"Montopolis Neighborhood Center\": 13,\r\n        \"Pflugerville WIC Clinic\": 17\r\n    },\r\n    \"pharmacy_id\": 1\r\n}"
+						}
+					]
+				},
+				{
+					"name": "search pharmacies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has pagination fields\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property(\"page\");\r",
+									"    pm.expect(jsonData).to.have.property(\"page_size\");\r",
+									"    pm.expect(jsonData).to.have.property(\"total\");\r",
+									"    pm.expect(jsonData).to.have.property(\"num_pages\");\r",
+									"    pm.expect(jsonData).to.have.property(\"pharmacies\");\r",
+									"    pm.expect(jsonData.pharmacies).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Pharmacies have required fields\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    jsonData.pharmacies.forEach(function(pharmacy) {\r",
+									"        pm.expect(pharmacy).to.have.property(\"id\");\r",
+									"        pm.expect(pharmacy).to.have.property(\"name\");\r",
+									"        pm.expect(pharmacy).to.have.property(\"pharmacy_address\");\r",
+									"        pm.expect(pharmacy).to.have.property(\"pharmacy_zip\");\r",
+									"        pm.expect(pharmacy).to.have.property(\"pharmacy_phone_number\");\r",
+									"        pm.expect(pharmacy).to.have.property(\"pharmacy_county\");\r",
+									"        pm.expect(pharmacy).to.have.property(\"pharmacy_delivers\");\r",
+									"        pm.expect(pharmacy).to.have.property(\"pharmacy_medicaid\");\r",
+									"    });\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/pharmacies/search_pharmacies?search_input=austin",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"pharmacies",
+								"search_pharmacies"
+							],
+							"query": [
+								{
+									"key": "search_input",
+									"value": "austin"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "search pharmacies",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/pharmacies/search_pharmacies?search_input=austin",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"pharmacies",
+										"search_pharmacies"
+									],
+									"query": [
+										{
+											"key": "search_input",
+											"value": "austin"
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"num_pages\": 1,\r\n    \"page\": 1,\r\n    \"page_size\": 20,\r\n    \"pharmacies\": [\r\n        {\r\n            \"id\": 51,\r\n            \"name\": \"EAST AUSTIN MEDICINE SHOP\",\r\n            \"pharmacy_address\": \"1909 38TH 1/2 STREET\",\r\n            \"pharmacy_county\": \"227 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"5126430999\",\r\n            \"pharmacy_zip\": \"78723-0000\"\r\n        },\r\n        {\r\n            \"id\": 91,\r\n            \"name\": \"TX ONCOLOGY PHARMACY-AUSTIN MIDTOWN\",\r\n            \"pharmacy_address\": \"901 W 38TH STREET\",\r\n            \"pharmacy_county\": \"227 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"5124214188\",\r\n            \"pharmacy_zip\": \"78705-1163\"\r\n        },\r\n        {\r\n            \"id\": 230,\r\n            \"name\": \"TX ONCOLOGY PHARMACY-AUSTIN CENTRAL\",\r\n            \"pharmacy_address\": \"6204 BALCONES\",\r\n            \"pharmacy_county\": \"227 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"5124279448\",\r\n            \"pharmacy_zip\": \"78731-0000\"\r\n        },\r\n        {\r\n            \"id\": 235,\r\n            \"name\": \"OMNICARE OF AUSTIN\",\r\n            \"pharmacy_address\": \"9210 Cameron Rd STE 800\",\r\n            \"pharmacy_county\": \"227 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"5129288282\",\r\n            \"pharmacy_zip\": \"78754-3972\"\r\n        },\r\n        {\r\n            \"id\": 332,\r\n            \"name\": \"TEXAS ONCOLOGY PHARMACY - AUSTIN SO\",\r\n            \"pharmacy_address\": \"4101 JAMES CASEY STREET #250\",\r\n            \"pharmacy_county\": \"227 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"5124165132\",\r\n            \"pharmacy_zip\": \"78745-0000\"\r\n        },\r\n        {\r\n            \"id\": 104,\r\n            \"name\": \"BROOKSHIRE BROTHERS PHARMACY #37\",\r\n            \"pharmacy_address\": \"513 E. AUSTIN\",\r\n            \"pharmacy_county\": \"144 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"9795423308\",\r\n            \"pharmacy_zip\": \"78942-0000\"\r\n        },\r\n        {\r\n            \"id\": 117,\r\n            \"name\": \"CVS/PHARMACY #06894\",\r\n            \"pharmacy_address\": \"1102 SOUTH AUSTIN AVENUE\",\r\n            \"pharmacy_county\": \"246 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"5128632581\",\r\n            \"pharmacy_zip\": \"78626-4369\"\r\n        },\r\n        {\r\n            \"id\": 153,\r\n            \"name\": \"HEB PHARMACY #768\",\r\n            \"pharmacy_address\": \"2652 Lake Austin Blvd\",\r\n            \"pharmacy_county\": \"227 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"2109386684\",\r\n            \"pharmacy_zip\": \"78703-4429\"\r\n        },\r\n        {\r\n            \"id\": 156,\r\n            \"name\": \"WAL-MART PHARMACY 10-0473\",\r\n            \"pharmacy_address\": \"US HWY 290 / 2374 EAST AUSTIN STREET\",\r\n            \"pharmacy_county\": \"144 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"9795420589\",\r\n            \"pharmacy_zip\": \"78942-0000\"\r\n        },\r\n        {\r\n            \"id\": 187,\r\n            \"name\": \"CVS/PHARMACY #06964\",\r\n            \"pharmacy_address\": \"2601 LAKE AUSTIN BLVD.\",\r\n            \"pharmacy_county\": \"227 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"5124771261\",\r\n            \"pharmacy_zip\": \"78703-0000\"\r\n        },\r\n        {\r\n            \"id\": 270,\r\n            \"name\": \"COBURN'S PHARMACY\",\r\n            \"pharmacy_address\": \"101 SOUTH AUSTIN ST\",\r\n            \"pharmacy_county\": \"198 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"2547467845\",\r\n            \"pharmacy_zip\": \"76629-0160\"\r\n        },\r\n        {\r\n            \"id\": 333,\r\n            \"name\": \"BROOKSHIRE BROS PHARMACY #11\",\r\n            \"pharmacy_address\": \"303 NORTH AUSTIN PARKWAY\",\r\n            \"pharmacy_county\": \"239 - \",\r\n            \"pharmacy_delivers\": \"No\",\r\n            \"pharmacy_medicaid\": \"Yes\",\r\n            \"pharmacy_phone_number\": \"9798362567\",\r\n            \"pharmacy_zip\": \"77833-0000\"\r\n        }\r\n    ],\r\n    \"total\": 12\r\n}"
+						}
+					]
 				}
 			],
 			"description": "Contains pharmacy-related endpoints."
@@ -969,10 +1446,215 @@
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "Search All",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/search_api/search?search_by=Betty Dunkerley",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"search_api",
+										"search"
+									],
+									"query": [
+										{
+											"key": "search_by",
+											"value": "Betty Dunkerley"
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"clinics\": [],\r\n    \"num_pages\": 1,\r\n    \"page\": 1,\r\n    \"page_size\": 20,\r\n    \"pharmacies\": [],\r\n    \"query\": \"Betty Dunkerley\",\r\n    \"services\": [\r\n        {\r\n            \"hours\": \"Sunday - Saturday 7:00am to 7:00pm\",\r\n            \"id\": 26,\r\n            \"name\": \"Betty Dunkerley Health Campus Building B\",\r\n            \"phone_number\": \"512-972-5010\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.251305664000483\\\", \\\"longitude\\\": \\\"-97.69174879199966\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 28,\r\n            \"name\": \"Betty Dunkerley Campus, Building E \",\r\n            \"phone_number\": \"512-972-5000\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.252944\\\", \\\"longitude\\\": \\\"-97.690225\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop, Building E\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 31,\r\n            \"name\": \"Betty Dunkerley Campus Building H, Administrative Services \",\r\n            \"phone_number\": \"No phone number listed\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.253738\\\", \\\"longitude\\\": \\\"-97.689104\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop, Building H\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        },\r\n        {\r\n            \"hours\": \"No hours listed\",\r\n            \"id\": 32,\r\n            \"name\": \"Betty Dunkerley Health Campus, Building C\",\r\n            \"phone_number\": \"512-972-5000\",\r\n            \"street_address\": \"{\\\"latitude\\\": \\\"30.251614\\\", \\\"longitude\\\": \\\"-97.690013\\\", \\\"human_address\\\": \\\"{\\\\\\\"address\\\\\\\": \\\\\\\"7201 Levander Loop, Bulding C\\\\\\\", \\\\\\\"city\\\\\\\": \\\\\\\"Austin\\\\\\\", \\\\\\\"state\\\\\\\": \\\\\\\"Texas\\\\\\\", \\\\\\\"zip\\\\\\\": \\\\\\\"78702\\\\\\\"}\\\"}\",\r\n            \"website\": \"No website available\",\r\n            \"zip_code\": \"78702\"\r\n        }\r\n    ],\r\n    \"total\": 4\r\n}"
+						}
+					]
 				}
 			],
 			"description": "Contains search related endpoints."
+		},
+		{
+			"name": "Google Maps API",
+			"item": [
+				{
+					"name": "get maps",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has valid src URL\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property(\"src\");\r",
+									"    pm.expect(jsonData.src).to.match(/^https:\\/\\/www\\.google\\.com\\/maps\\/embed\\/v1\\/place\\?/);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/extapi/maps?address=500 E 4th St, Austin, TX",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"extapi",
+								"maps"
+							],
+							"query": [
+								{
+									"key": "address",
+									"value": "500 E 4th St, Austin, TX"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "get maps",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/extapi/maps?address=500 E 4th St, Austin, TX",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"extapi",
+										"maps"
+									],
+									"query": [
+										{
+											"key": "address",
+											"value": "500 E 4th St, Austin, TX"
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"src\": \"https://www.google.com/maps/embed/v1/place?key=&q=500%20E%204th%20St%2C%20Austin%2C%20TX&zoom=15\"\r\n}"
+						}
+					]
+				},
+				{
+					"name": "get street",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has valid Street View src URL\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property(\"src\");\r",
+									"    pm.expect(jsonData.src).to.match(/^https:\\/\\/maps\\.googleapis\\.com\\/maps\\/api\\/streetview\\?/);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/extapi/street?address=500 E 4th St, Austin, TX",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"extapi",
+								"street"
+							],
+							"query": [
+								{
+									"key": "address",
+									"value": "500 E 4th St, Austin, TX"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "get street",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{basePath}}/api/extapi/street?address=500 E 4th St, Austin, TX",
+									"host": [
+										"{{basePath}}"
+									],
+									"path": [
+										"api",
+										"extapi",
+										"street"
+									],
+									"query": [
+										{
+											"key": "address",
+											"value": "500 E 4th St, Austin, TX"
+										}
+									]
+								}
+							},
+							"_postman_previewlanguage": "",
+							"header": [],
+							"cookie": [
+								{
+									"expires": "Invalid Date",
+									"domain": "",
+									"path": ""
+								}
+							],
+							"body": "{\r\n    \"src\": \"https://maps.googleapis.com/maps/api/streetview?size=600x400&location=500%20E%204th%20St%2C%20Austin%2C%20TX&key=\"\r\n}"
+						}
+					]
+				}
+			],
+			"description": "Contains Google Maps API related endpoints."
 		}
 	],
 	"event": [
