@@ -78,7 +78,7 @@ export default function About() {
       bio: "I am from Dallas, Texas and my favorite coding language is Java.",
       commits: 0,
       issues: 0,
-      tests: 25,
+      tests: 37,
     },
     {
       name: "Rohith Karthikeyan",
@@ -96,7 +96,7 @@ export default function About() {
       bio: "I am from Shanghai, China and my favorite coding language is Java.",
       commits: 0,
       issues: 0,
-      tests: 8,
+      tests: 15,
     },
     {
       name: "Kelly Alvarez",
@@ -105,7 +105,7 @@ export default function About() {
       bio: "I am from Eagle Pass, Texas and my favorite coding language is Python.",
       commits: 0,
       issues: 0,
-      tests: 30,
+      tests: 43,
     },
     {
       name: "Wajeeh Jafry",
@@ -289,6 +289,16 @@ export default function About() {
                 lives of families, volunteers, and local health agencies across
                 Austin, Texas easier by connecting them to affordable healthcare
                 resources.
+              </p>
+              <h2>An interesting result of integrating disparate data</h2>
+              <p>
+                By combining clinic, health service, and pharmacy data from multiple sources, 
+                our platform creates a comprehensive view of healthcare resources in one place. 
+                Integrating this data allows users to quickly find cost-effective and geographically 
+                convenient options, turning previously scattered information into a seamless and 
+                organized experience. This integration also lets us dynamically show real-time team 
+                contributions, unit tests, and API usage metrics which helps visitors see the ongoing 
+                development and reliability of our platform.
               </p>
             </div>
           </section>
