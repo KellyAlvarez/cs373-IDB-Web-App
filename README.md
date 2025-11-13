@@ -26,6 +26,35 @@
 ## Link to website 
 https://www.myhealthmatters.me/
 
+## Backend API link
+http://myhealthmatters-backend-env.eba-zhpn2rmu.us-east-1.elasticbeanstalk.com
+
+## API docs link
+https://documenter.getpostman.com/view/37184496/2sB3QDvsw9
+
+## Phase III
+- Leader: Rohith Karthikeyan
+
+**Project Leader Responsibilities:**
+- Team Coordination: Scheduled meetings, delegated tasks, and ensured deadlines were met.  
+- Progress Tracking: Monitored feature implementation, ensuring that customer priorities were reflected in development.
+
+**Completion Time / member:**
+- Sakshi Patel - estimated 4 hours, actual 2 hours
+- Wajeeh Jafry - estimated 2 hours, actual 5 hours
+- Wenzhe Zhou - estimated 4 hours, actual 3 hours
+- Kelly Alvarez - estimated 2 hours, actual 3 hours
+- Rohith Karthikeyan - estimated 3 hours, actual 3 hours
+
+**Customer Story Implementation Time:**
+- estimated 5 hours, actual 8 hours
+
+**Link to GitLab Pipelines:**
+https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines
+
+**GitSHA:**
+6a49276e322d17338c625055f88a2029209cc187
+
 ## Phase II
 - Leader: Wajeeh Jafry
 
