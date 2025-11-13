@@ -408,6 +408,118 @@ class BackendAPITestCase(unittest.TestCase):
         nf = self.client.get("/api/services/99999/closest_clinics")
         self.assertEqual(nf.status_code, 404)
 
+    # phase 3 tests for searching
+    # test 15: search endpoint
+    def test_search_api_phrase_and_categories(self):
+        resp = self.client.get("/api/search_api/search?search_by=Bastrop%20WIC")
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.get_json()
+
+        self.assertEqual(payload["query"], "Bastrop WIC")
+
+        self.assertIn("services", payload)
+        self.assertIn("clinics", payload)
+        self.assertIn("pharmacies", payload)
+
+        self.assertGreaterEqual(len(payload["services"]), 1)
+        self.assertEqual(payload["services"][0]["name"], "Bastrop WIC Clinic")
+
+        self.assertIsInstance(payload["clinics"], list)
+        self.assertIsInstance(payload["pharmacies"], list)
+    
+    # test 16
+    def test_search_api_missing_query(self):
+        r = self.client.get("/api/search_api/search")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("error", r.get_json())
+
+    # phase 3 tests for filtering and sorting
+    # test 17: clinics filter & sorting
+    def test_clinics_filter_and_sorting(self):
+        # Filter by license_type=FQHC -> exactly one: c3
+        r_filter = self.client.get("/api/clinics/?license_type=FQHC&page_size=10")
+        self.assertEqual(r_filter.status_code, 200)
+        body = r_filter.get_json()
+        self.assertEqual(body["total"], 1)
+        self.assertEqual(len(body["clinics"]), 1)
+        self.assertEqual(body["clinics"][0]["clinic_license_type"], "FQHC")
+        self.assertEqual(body["clinics"][0]["name"], "University of Texas, School of Nursing - Family Wellness Center")
+
+        # Sort all Austin clinics by name desc -> University, Austin Regional Clinic, AIDS Services ...
+        r_sort = self.client.get("/api/clinics/?city=Austin&sort_by_name=desc&page_size=10")
+        self.assertEqual(r_sort.status_code, 200)
+        b2 = r_sort.get_json()
+        names = [c["name"] for c in b2["clinics"]]
+        self.assertEqual(len(names), 3)
+        self.assertEqual(names[0], "University of Texas, School of Nursing - Family Wellness Center")
+        self.assertEqual(names[1], "Austin Regional Clinic - Anderson Mill")
+        self.assertEqual(names[2], "AIDS Services of Austin - Moody Medical Clinic")
+
+    # test 18: pharmacies filtering by zip and county
+    def test_pharmacies_filter_by_zip_and_county(self):
+        # zip filter: 770 -> Costco only
+        r_zip = self.client.get("/api/pharmacies/?zip=770&page_size=10")
+        self.assertEqual(r_zip.status_code, 200)
+        bz = r_zip.get_json()
+        self.assertEqual(bz["total"], 1)
+        self.assertEqual(len(bz["pharmacies"]), 1)
+        self.assertEqual(bz["pharmacies"][0]["name"], "Costco Pharmacy #1018")
+
+        # county filter: 170 -> WALGREENS only
+        r_cnty = self.client.get("/api/pharmacies/?county=170&page_size=10")
+        self.assertEqual(r_cnty.status_code, 200)
+        bc = r_cnty.get_json()
+        self.assertEqual(bc["total"], 1)
+        self.assertEqual(len(bc["pharmacies"]), 1)
+        self.assertEqual(bc["pharmacies"][0]["name"], "WALGREENS #12165")
+
+    # test 19: pharmacies sorting by name (asc/desc)
+    def test_pharmacies_sorting_by_name(self):
+        r_asc = self.client.get("/api/pharmacies/?sort_by_name=asc&page_size=10")
+        self.assertEqual(r_asc.status_code, 200)
+        ba = r_asc.get_json()
+        asc_names = [p["name"] for p in ba["pharmacies"]]
+        # Alphabetical: Costco, HEB, WALGREENS
+        self.assertEqual(asc_names, ["Costco Pharmacy #1018", "HEB PHARMACY #094", "WALGREENS #12165"])
+
+        r_desc = self.client.get("/api/pharmacies/?sort_by_name=desc&page_size=10")
+        self.assertEqual(r_desc.status_code, 200)
+        bd = r_desc.get_json()
+        desc_names = [p["name"] for p in bd["pharmacies"]]
+        self.assertEqual(desc_names, ["WALGREENS #12165", "HEB PHARMACY #094", "Costco Pharmacy #1018"])
+
+    # test 20: services filtering by has_website and has_phone
+    def test_services_filter_has_website_and_has_phone(self):
+        # has_website -> only hs3 (others are "No website available")
+        r_web = self.client.get("/api/services/?has_website=1&page_size=10")
+        self.assertEqual(r_web.status_code, 200)
+        bw = r_web.get_json()
+        self.assertEqual(bw["total"], 1)
+        self.assertEqual(len(bw["health_services"]), 1)
+        self.assertEqual(bw["health_services"][0]["name"], "Clarksville Community Health Center")
+
+        # has_phone -> hs1 and hs2 (hs3 is "No phone number listed")
+        r_phone = self.client.get("/api/services/?has_phone=1&page_size=10")
+        self.assertEqual(r_phone.status_code, 200)
+        bp = r_phone.get_json()
+        names = [s["name"] for s in bp["health_services"]]
+        self.assertEqual(bp["total"], 2)
+        self.assertCountEqual(names, ["Bastrop WIC Clinic", "Blackland Neighborhood Center"])
+
+    # test 21: services sorting by name
+    def test_services_sorting_by_name(self):
+        r_asc = self.client.get("/api/services/?sort_by_name=asc&page_size=10")
+        self.assertEqual(r_asc.status_code, 200)
+        ba = r_asc.get_json()
+        asc_names = [s["name"] for s in ba["health_services"]]
+        self.assertEqual(asc_names, ["Bastrop WIC Clinic", "Blackland Neighborhood Center", "Clarksville Community Health Center"])
+
+        r_desc = self.client.get("/api/services/?sort_by_name=desc&page_size=10")
+        self.assertEqual(r_desc.status_code, 200)
+        bd = r_desc.get_json()
+        desc_names = [s["name"] for s in bd["health_services"]]
+        self.assertEqual(desc_names, ["Clarksville Community Health Center", "Blackland Neighborhood Center", "Bastrop WIC Clinic"])
+    
 
 if __name__ == "__main__":
     unittest.main()

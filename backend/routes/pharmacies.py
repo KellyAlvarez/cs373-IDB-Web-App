@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
-
+from sqlalchemy import or_, case
 from config import Config
 from db import init_db, get_session, get_engine, remove_session
 import requests
@@ -50,8 +50,32 @@ def list_pharmacies():
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
 
+        zip_code = request.args.get("zip")
+        county = request.args.get("county") # county is a 3-digit number
+        delivers = request.args.get("delivers")
+        medicaid = request.args.get("medicaid")
+        sort_by_name = request.args.get("sort_by_name")
+
         # query with pagination
         query = session.query(Pharmacy)
+
+        # sorting
+        if sort_by_name:
+            if sort_by_name == "asc":
+                query = query.order_by(Pharmacy.pharmacy_name.asc())
+            elif sort_by_name == "desc":
+                query = query.order_by(Pharmacy.pharmacy_name.desc())
+
+        # filtering
+        if zip_code:
+            query = query.filter(Pharmacy.pharmacy_zip.ilike(f"%{zip_code}%"))
+        if county:
+            query = query.filter(Pharmacy.pharmacy_county.ilike(f"%{county}%"))
+        if delivers:
+            query = query.filter(Pharmacy.pharmacy_delivers.ilike(f"%{delivers}%"))
+        if medicaid:
+            query = query.filter(Pharmacy.pharmacy_medicaid.ilike(f"%{medicaid}%"))
+
         total = query.count()
         num_pages = 0 
         if total%page_size == 0:
@@ -83,6 +107,87 @@ def list_pharmacies():
         })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
+    
+
+@pharmacies_bp.get("/search_pharmacies")
+def search_all():
+    session = get_session()
+
+    try:
+        search_input = request.args.get("search_input")
+        if not search_input:
+            return jsonify({"error": "Please provide a search term"}), 400
+        
+
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
+
+        words = search_input.strip().split()
+        phrase = f"%{search_input.strip()}%"
+
+        relevance_pharmacy = case(
+            (
+                Pharmacy.pharmacy_name.ilike(phrase), 3
+            ),
+            (
+                or_(*[Pharmacy.pharmacy_name.ilike(f"%{w}%") for w in words]), 2
+            ),
+            else_=1
+        )
+
+        search_pharmacies = session.query(Pharmacy)\
+            .filter(
+                or_(
+                    Pharmacy.pharmacy_name.ilike(phrase),
+                    *[Pharmacy.pharmacy_name.ilike(f"%{w}%") for w in words],
+                    Pharmacy.pharmacy_address.ilike(phrase),
+                    *[Pharmacy.pharmacy_address.ilike(f"%{w}%") for w in words],
+                    Pharmacy.pharmacy_zip.ilike(phrase),
+                    *[Pharmacy.pharmacy_zip.ilike(f"%{w}%") for w in words],
+                    Pharmacy.pharmacy_delivers.ilike(phrase),
+                    *[Pharmacy.pharmacy_delivers.ilike(f"%{w}%") for w in words],
+                    Pharmacy.pharmacy_medicaid.ilike(phrase),
+                    *[Pharmacy.pharmacy_medicaid.ilike(f"%{w}%") for w in words]
+                )
+            ).order_by(relevance_pharmacy.desc())
+        
+        total = search_pharmacies.count()
+        num_pages = 0 
+        if total%page_size == 0:
+            num_pages = total // page_size
+        else:
+            num_pages = total // page_size + 1
+        rows = search_pharmacies.offset((page - 1) * page_size).limit(page_size).all()
+
+
+        pharmacy_data = [
+            {
+                "id": p.id,
+                "name": p.pharmacy_name,
+                "pharmacy_address": p.pharmacy_address,
+                "pharmacy_zip": p.pharmacy_zip,
+                "pharmacy_phone_number": p.pharmacy_phone_number,
+                "pharmacy_county": p.pharmacy_county,
+                "pharmacy_delivers": p.pharmacy_delivers,
+                "pharmacy_medicaid": p.pharmacy_medicaid,
+            }
+            for p in rows
+        ]
+
+        return jsonify({
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "pharmacies": pharmacy_data,
+            "num_pages": num_pages
+        })
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        remove_session()
+
     
 # get pharmacy by id
 @pharmacies_bp.get("/<int:pharmacy_id>")

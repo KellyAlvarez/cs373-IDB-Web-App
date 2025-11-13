@@ -4,6 +4,10 @@ import NavigationBar from "./NavigationBar.jsx"
 import { useEffect, useState } from "react";
 import axios from "axios";
 import PaginationComponent from "./PaginationComponent.jsx";
+import { useNavigate } from "react-router-dom";
+import Modal from 'react-bootstrap/Modal';
+import Form from 'react-bootstrap/Form';
+import Button from 'react-bootstrap/Button';
 
 
 export default function ServicesPage() {
@@ -13,8 +17,20 @@ export default function ServicesPage() {
     const [error, setError] = useState(null);
     const [num_pages, setNumpages] = useState(1);
     const [page, setPage] = useState(1);
+    const [searchInput, setSearchInput] = useState("");
+
+    const [show, setShow] = useState(false);
+    const handleClose = () => setShow(false);
+    const handleShow = () => setShow(true);
 
     const serviceLink = "/service"
+    const navigate = useNavigate();
+
+    const [zip, setZip] = useState("");
+    const [hasHours, setHasHours] = useState(false);
+    const [hasWebsite, setHasWebsite] = useState(false);
+    const [hasPhone, setHasPhone] = useState(false);
+    const [sortByName, setSortByName] = useState(false);
 
     {/* 
         id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -25,6 +41,30 @@ export default function ServicesPage() {
         website: Mapped[str] = mapped_column(String(255))
         phone_number: Mapped[str] = mapped_column(String(50)) 
     */}
+
+    const handleSave = async () => {
+        setLoading(true);
+        try {
+            // build query params dynamically
+            const params = {};
+            if (zip) params.zip = zip;
+            if (sortByName) params.sort_by_name = "asc"; // or "desc", your choice
+            if (hasPhone) params.has_phone = "true"
+            if (hasWebsite) params.has_website = "true"
+            if (hasHours) params.has_hours = "true"
+            setPage(1); 
+            params.page = page; 
+
+            const response = await axios.get("/api/services/", { params });
+            setServices(response.data.health_services || []);
+            setNumpages(response.data.num_pages)
+            handleClose(); // close modal after fetch
+        } catch (error) {
+            console.error("Error fetching clinics:", error);
+        } finally {
+            setLoading(false); 
+        }
+    };
 
     const columns = [
         { render: (it) => <>Facility Name: {it.name}</> },
@@ -74,6 +114,13 @@ export default function ServicesPage() {
         fetchServices();
     }, [page]);
 
+    const handleSearch = (e) => {
+        e.preventDefault();
+        if (searchInput.trim()) {
+            navigate(`/searchmodel?q=${encodeURIComponent(searchInput)}&type=services`);
+        }
+    };
+
     return (
         <>
             <
@@ -87,6 +134,89 @@ export default function ServicesPage() {
 
             {loading && <p className="text-center">Loading...</p>}
             {error && <p className="text-center text-danger">{error}</p>}
+
+
+            <div className="mb-4">
+                <form onSubmit={handleSearch} className="d-flex gap-2">
+                    <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Search services..."
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                    />
+                    <button type="submit" className="btn btn-primary" style={{ minWidth: "100px" }}>
+                        Search
+                    </button>
+                </form>
+            </div>
+
+            <div className="mb-4">
+                <form className="d-flex gap-2">
+
+                <button type="button" onClick={handleShow} className="btn btn-primary" style={{ minWidth: "100px" }}>
+                        Apply Filters
+                </button>
+                </form>
+            </div>
+
+            <Modal show={show} onHide={handleClose}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Filters</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <form className="gap-2 d-flex flex-column">
+
+                        <h5>Enter Zip</h5>
+                        <input
+                            type="text"
+                            className="form-control"
+                            value={zip}
+                            onChange={(e) => setZip(e.target.value)}
+                        />
+
+                        <Form.Check
+                            type="switch"
+                            id="custom-switch"
+                            label="Provides Phone"
+                            checked={hasPhone}
+                            onChange={(e) => setHasPhone(e.target.checked)}
+                        />
+
+                        <Form.Check
+                            type="switch"
+                            id="custom-switch"
+                            label="Provides Hours"
+                            checked={hasHours}
+                            onChange={(e) => setHasHours(e.target.checked)}
+                        />
+
+                        <Form.Check
+                            type="switch"
+                            id="custom-switch"
+                            label="Provides Website"
+                            checked={hasWebsite}
+                            onChange={(e) => setHasWebsite(e.target.checked)}
+                        />
+
+                        <Form.Check
+                            type="switch"
+                            id="custom-switch"
+                            label="Sort by name"
+                            checked={sortByName}
+                            onChange={(e) => setSortByName(e.target.checked)}
+                        />
+                    </form>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={handleClose}>
+                        Close
+                    </Button>
+                    <Button variant="primary" onClick={handleSave}>
+                        Save Changes
+                    </Button>
+                </Modal.Footer>
+            </Modal>
 
             {!loading && !error && (
                 <ModelGrid

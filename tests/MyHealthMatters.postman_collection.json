@@ -5,7 +5,7 @@
 		"description": "MyHealthMatters API — public endpoints for clinics, health services, and pharmacies.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "48828157",
-		"_collection_link": "https://myhealthmatters.postman.co/workspace/6897a69a-afd2-4d32-88d0-a719c6f7a05f/collection/37184496-747a9340-c37d-43d3-bdf2-5bb8fdf71f91?action=share&source=collection_link&creator=48828157"
+		"_collection_link": "https://myhealthmatters.postman.co/workspace/MyHealthMatters-Workspace~6897a69a-afd2-4d32-88d0-a719c6f7a05f/collection/37184496-747a9340-c37d-43d3-bdf2-5bb8fdf71f91?action=share&source=collection_link&creator=48828157"
 	},
 	"item": [
 		{
@@ -24,7 +24,7 @@
 									"\r",
 									"pm.test(\"Response contains pagination and clinic data\", () => {\r",
 									"  const json = pm.response.json();\r",
-									"  pm.expect(json).to.have.keys(\"page\", \"page_size\", \"total\", \"clinics\", \"num_pages\");\r",
+									"  pm.expect(json).to.include.keys(\"page\", \"page_size\", \"total\", \"clinics\");\r",
 									"  pm.expect(json.clinics).to.be.an(\"array\");\r",
 									"});\r",
 									""
@@ -78,7 +78,7 @@
 									"path": ""
 								}
 							],
-							"body": "{\n    \"clinics\": [\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"HIV/STD\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78752\",\n            \"id\": 1,\n            \"name\": \"AIDS Services of Austin - Moody Medical Clinic\"\n        },\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"Private\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78750\",\n            \"id\": 2,\n            \"name\": \"Austin Regional Clinic - Anderson Mill\"\n        }\n    ],\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2,\n    \"num_pages\": 4\n}"
+							"body": "{\n    \"clinics\": [\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"HIV/STD\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78752\",\n            \"id\": 1,\n            \"name\": \"AIDS Services of Austin - Moody Medical Clinic\"\n        },\n        {\n            \"clinic_city\": \"AUSTIN\",\n            \"clinic_license_type\": \"Private\",\n            \"clinic_state\": \"TX\",\n            \"clinic_zip\": \"78750\",\n            \"id\": 2,\n            \"name\": \"Austin Regional Clinic - Anderson Mill\"\n        }\n    ],\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total\": 2\n}"
 						}
 					]
 				},
@@ -908,6 +908,71 @@
 				}
 			],
 			"description": "Contains pharmacy-related endpoints."
+		},
+		{
+			"name": "Search",
+			"item": [
+				{
+					"name": "Search All",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has all top-level keys\", function () {\r",
+									"    const json = pm.response.json();\r",
+									"    pm.expect(json).to.have.property(\"query\");\r",
+									"    pm.expect(json).to.have.property(\"services\");\r",
+									"    pm.expect(json).to.have.property(\"clinics\");\r",
+									"    pm.expect(json).to.have.property(\"pharmacies\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Each service result has expected fields\", function () {\r",
+									"    const json = pm.response.json();\r",
+									"    if (json.services.length > 0) {\r",
+									"        const s = json.services[0];\r",
+									"        pm.expect(s).to.have.property(\"id\");\r",
+									"        pm.expect(s).to.have.property(\"name\");\r",
+									"        pm.expect(s).to.have.property(\"zip_code\");\r",
+									"    }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{basePath}}/api/search_api/search?search_by=clinic",
+							"host": [
+								"{{basePath}}"
+							],
+							"path": [
+								"api",
+								"search_api",
+								"search"
+							],
+							"query": [
+								{
+									"key": "search_by",
+									"value": "clinic"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Contains search related endpoints."
 		}
 	],
 	"event": [

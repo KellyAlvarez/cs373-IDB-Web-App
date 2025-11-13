@@ -1,8 +1,7 @@
 from flask import Blueprint, jsonify, request, current_app
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
-
-
+from sqlalchemy import or_, case
 from config import Config
 from db import init_db, get_session, get_engine, remove_session
 import requests
@@ -30,8 +29,41 @@ def list_health_services():
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
 
+
+        zip_code = request.args.get("zip")
+
+        sort_by_name = request.args.get("sort_by_name")
+
+        has_hours = request.args.get("has_hours")
+
+        has_phone = request.args.get("has_phone")
+
+        has_website = request.args.get("has_website")
+
         # query with pagination
         query = session.query(HealthService)
+
+        # filtering
+        if zip_code:
+            query = query.filter(HealthService.zip_code.ilike(f"%{zip_code}%"))
+
+        if has_phone: 
+            query = query.filter(HealthService.phone_number.isnot(None), HealthService.phone_number != "No phone number listed")
+
+        if has_website: 
+            query = query.filter(HealthService.website.isnot(None), HealthService.website != "No website available")
+
+        if has_hours: 
+            query = query.filter(HealthService.hours != "No hours listed")
+
+         # sorting
+        if sort_by_name:
+            if sort_by_name == "asc":
+                query = query.order_by(HealthService.facility_name.asc())
+            elif sort_by_name == "desc":
+                query = query.order_by(HealthService.facility_name.desc())   
+        
+
         total = query.count()
         num_pages = 0 
         if total%page_size == 0:
@@ -60,6 +92,81 @@ def list_health_services():
         })
     except SQLAlchemyError as e:
         return jsonify({"error": str(e)}), 500
+    
+@services_bp.get("/search_services")
+def search_all():
+    session = get_session()
+
+    try:
+        search_input = request.args.get("search_input")
+        if not search_input:
+            return jsonify({"error": "Please provide a search term"}), 400
+
+        words = search_input.strip().split()
+        phrase = f"%{search_input.strip()}%"
+
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
+
+
+        relevance_service = case(
+            (
+                HealthService.facility_name.ilike(phrase), 3  # full phrase match
+            ),
+            (
+                or_(*[HealthService.facility_name.ilike(f"%{w}%") for w in words]), 2  # all words individually
+            ),
+            else_=1  # partial/single match
+        )
+
+        search_services = session.query(HealthService)\
+            .filter(
+                or_(
+                    HealthService.facility_name.ilike(phrase),
+                    *[HealthService.facility_name.ilike(f"%{w}%") for w in words],
+                    HealthService.street_address.ilike(phrase),
+                    *[HealthService.street_address.ilike(f"%{w}%") for w in words],
+                    HealthService.zip_code.ilike(phrase),
+                    *[HealthService.zip_code.ilike(f"%{w}%") for w in words]
+                )
+            ).order_by(relevance_service.desc())
+        
+
+        total = search_services.count()
+        num_pages = 0 
+        if total%page_size == 0:
+            num_pages = total // page_size
+        else:
+            num_pages = total // page_size + 1
+        rows = search_services.offset((page - 1) * page_size).limit(page_size).all()
+
+        service_data = [
+            {
+                "id": hs.id,
+                "name": hs.facility_name,
+                "street_address": hs.street_address,
+                "zip_code": hs.zip_code,
+                "hours": hs.hours,
+                "website": hs.website,
+                "phone_number": hs.phone_number,
+            }
+            for hs in rows
+        ]
+
+        return jsonify({
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "services": service_data,
+            "num_pages": num_pages
+        })
+
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        remove_session()
 
 
 # get one health service instance by id
@@ -85,6 +192,9 @@ def get_service_by_id(id):
         return jsonify({"error": str(e)}), 500
     finally:
         remove_session()
+
+
+
 
 
 
