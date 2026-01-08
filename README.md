@@ -1,10 +1,6 @@
 
-## Name of the project
-
-## MyHealthMatters
-
-## Canvas / Slack group number
-- 55085_04
+# MyHealthMatters
+MyHealthMatters is a full-stack web platform designed to help low-income families and underserved communities find affordable clinics, health services, and pharmacies based on location, cost, eligibility, and availability. The application aggregates and normalizes data from multiple public health and government sources to surface actionable, location-aware healthcare options.
 
 ## Names of the team members, eid, gitlab id
 - Rohith Karthikeyan, rk29267, rohith-k
@@ -13,23 +9,23 @@
 - Kelly Alvarez, ka32898, kelly69141
 - Wajeeh Jafry, waj495, wajeehjafry
 
-## The proposed project:
+## Project proposal:
 - Community health navigator for low-income families to connect them with low-cost clinics, health services, and pharmacy information. Our platform will be able to help people find health services near them based on cost, location, eligibility, etc.
 
-## URLs of at least three data sources that you will programmatically scrape:
+## URLs of data sources scraped:
 - Austin Public Health Locations: https://data.austintexas.gov/Health-and-Community-Services/Austin-Public-Health-Locations/6v78-dj3u/about_data
 - HRSA (Health Resources and Services Administration) Data API: https://data.hrsa.gov/tools/web-services
 - Google Maps Routes API: https://developers.google.com/maps/documentation/routes
 - FindTreatment (treatment options): https://findtreatment.gov/
 - Centers for Medicare & Medicaid Services Data API: https://data.cms.gov/api-docs
 
-## Link to website 
+## Link to website:
 https://www.myhealthmatters.me/
 
-## Backend API link
+## Backend API link:
 http://myhealthmatters-backend-env.eba-zhpn2rmu.us-east-1.elasticbeanstalk.com
 
-## API docs link
+## API docs link:
 https://documenter.getpostman.com/view/37184496/2sB3QDvsw9
 
 ## Phase III
@@ -111,7 +107,7 @@ https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines/207322935
 - health services - 30 (Actual: 32)
 - pharmacies - 30 (Actual: 340)
 
-## Describe five of those attributes for each model that will be on the cards and that you can filter or sort by clinic:
+## Attributes for each model that will be on the cards and that you can filter or sort by:
 **Clinics:**
 - name - name of the clinic
 - city - city of the clinic
@@ -148,12 +144,12 @@ https://gitlab.com/sakshibpatelUT/cs373-fall-2025-55085_04/-/pipelines/207322935
 - Health Services → connect to Pharmacies nearby and to Clinics nearby. 
 - Pharmacies → connect to Clinics nearby and to Health Services nearby.
 
-## Describe two types of media for each model:
+## Types of media for each model:
 - Clinics: location map and street view
 - Health services: location map, street view, and links to the actual website (if applicable)
 - Pharmacies: location map and street view
 
-## Describe three questions that your site will answer:
+## Questions our site will answer:
 1. Where can I find a cheap clinic near me that offers services I need?
 2. What are the nearby health services I am eligible for?
 3. Where is the nearest pharmacy that accepts my insurance?
